@@ -1,0 +1,27 @@
+{
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+        "rootDir": "..",
+        "target": "ES2022",
+        "module": "ESNext",
+        "lib": [
+            "ES2022",
+            "DOM",
+            "DOM.Iterable"
+        ],
+        "types": [
+            "node",
+            "vite/client"
+        ],
+        "declaration": false,
+        "declarationDir": null,
+        "noEmit": true,
+        "allowImportingTsExtensions": true
+    },
+    "include": [
+        ".",
+        "../src",
+        "../playground",
+        "../*.config.ts"
+    ]
+}

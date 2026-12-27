@@ -205,4 +205,8 @@ export const configSchema = z.object({
     }),
 });
 
+// Validated configuration, with default values applied
 export type ConfigSchema = z.infer<typeof configSchema>;
+
+// Configuration provided by the user, where properties with default values are optional
+export type ConfigInputSchema = z.input<typeof configSchema>;

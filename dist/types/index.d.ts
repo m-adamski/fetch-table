@@ -1,4 +1,4 @@
-import { ConfigSchema } from "./schema/config";
+import { ConfigInputSchema, ConfigSchema } from "./schema/config";
 import EventDispatcher from "./modules/event-dispatcher";
 import Client from "./modules/client";
 export default class FetchTable {
@@ -7,7 +7,7 @@ export default class FetchTable {
     private readonly _eventDispatcher;
     private readonly _client;
     private readonly _components;
-    constructor(elementSelector: string, config: ConfigSchema);
+    constructor(elementSelector: string, config: ConfigInputSchema);
     /**
      * Shortcut for register an event listener for the specified event type.
      *

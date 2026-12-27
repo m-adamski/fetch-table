@@ -1,4 +1,4 @@
-import { configSchema, ConfigSchema } from "./schema/config";
+import { configSchema, ConfigInputSchema, ConfigSchema } from "./schema/config";
 import { createElement } from "./utils/create-element";
 import { selectElement } from "./utils/select-element";
 import EventDispatcher from "./modules/event-dispatcher";
@@ -25,7 +25,7 @@ export default class FetchTable {
         filter: null,
     };
 
-    constructor(elementSelector: string, config: ConfigSchema) {
+    constructor(elementSelector: string, config: ConfigInputSchema) {
         this._config = this.validateConfig(config);
         this._coreElement = document.querySelector(elementSelector);
 
@@ -144,7 +144,7 @@ export default class FetchTable {
      * @param config
      * @private
      */
-    private validateConfig(config: ConfigSchema): ConfigSchema {
+    private validateConfig(config: ConfigInputSchema): ConfigSchema {
         const configParse = configSchema.safeParse(config);
         if (configParse.success) {
             return configParse.data;

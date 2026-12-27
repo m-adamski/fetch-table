@@ -121,7 +121,7 @@ export default class TableComponent extends Component {
             });
 
             const placeholderCellElement = createElement("td", {
-                colSpan: this._config.columns.length,
+                colSpan: Object.keys(this._config.columns).length,
                 className: this._config.elements?.table?.placeholder?.className || this._config.elements?.table?.tableBody?.tableCell?.className,
                 attributes: this._config.elements?.table?.placeholder?.attributes,
                 innerHTML: this._config.elements?.table?.placeholder?.innerHTML,
@@ -151,11 +151,14 @@ export default class TableComponent extends Component {
                         attributes: this._config.elements?.table?.tableBody?.tableCell?.attributes
                     });
 
+                    // Null is displayed as an empty cell
+                    const value = String(item.value ?? "");
+
                     // Set cell content based on the column type
                     if (column.type === "text") {
-                        columnElement.innerText = item.value;
+                        columnElement.innerText = value;
                     } else if (column.type === "html") {
-                        columnElement.innerHTML = item.value;
+                        columnElement.innerHTML = value;
                     }
 
                     rowElement.appendChild(columnElement);

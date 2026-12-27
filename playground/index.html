@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>FetchTable Playground</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="/style.css" />
+        <script type="module" src="/main.ts"></script>
+    </head>
+    <body class="mx-auto max-w-6xl p-6 text-sm text-gray-900">
+        <h1 class="text-lg font-semibold">FetchTable Playground</h1>
+
+        <form id="controls" class="my-4 flex flex-wrap gap-6 rounded-md bg-gray-100 p-4">
+            <label>Method
+                <select name="method" class="rounded bg-white p-1">
+                    <option>GET</option>
+                    <option>POST</option>
+                </select>
+            </label>
+            <label>Pagination
+                <select name="style" class="rounded bg-white p-1">
+                    <option>standard</option>
+                    <option>simple</option>
+                </select>
+            </label>
+            <label>Response
+                <select name="status" class="rounded bg-white p-1">
+                    <option value="200">200 OK</option>
+                    <option value="404">404 Not Found</option>
+                    <option value="500">500 Server Error</option>
+                </select>
+            </label>
+            <label>Delay
+                <select name="delay" class="rounded bg-white p-1">
+                    <option value="0">none</option>
+                    <option value="1000">1 s</option>
+                    <option value="3000">3 s</option>
+                </select>
+            </label>
+            <button id="refresh" type="button" class="cursor-pointer rounded bg-indigo-600 px-3 py-1 text-white">Refresh
+                data
+            </button>
+        </form>
+
+        <div id="table">Loading..</div>
+
+        <h2 class="mt-8 mb-2 font-semibold">Events</h2>
+        <ol id="log" class="h-64 overflow-auto rounded-md bg-gray-900 p-4 font-mono text-xs text-gray-100"></ol>
+    </body>
+</html>

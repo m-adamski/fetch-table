@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createElement } from "../../src/utils/create-element";
+import { createElement } from "../../../src/utils/create-element";
 
 describe("createElement", () => {
     it("should create an element with specified tag name", () => {

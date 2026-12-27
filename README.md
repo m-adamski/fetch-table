@@ -52,24 +52,28 @@ const fetchTable = new FetchTable("#table", {
             label: "Name",
             sortable: true,
             searchable: true,
+            filterable: true,
         },
         emailAddress: {
             type: "text",
             label: "Email Address",
             sortable: true,
             searchable: true,
+            filterable: true,
         },
         age: {
             type: "text",
             label: "Age",
             sortable: true,
             searchable: true,
+            filterable: true,
         },
         city: {
             type: "text",
             label: "City",
             sortable: true,
             searchable: true,
+            filterable: true,
         },
     },
     components: {
@@ -131,7 +135,8 @@ columns: {
         type: "text",
         label: "Name", 
         sortable: true, 
-        searchable: true
+        searchable: true,
+        filterable: true
     }
 }
 ```
@@ -149,7 +154,11 @@ columns: {
     - Enables sorting by this column when supported by your data source.
 
 - searchable (boolean, required)
-    - Includes this column in global search queries.
+    - Information for the backend whether this column should be included in search queries. The library itself does not
+      use it.
+
+- filterable (boolean, required)
+    - Allows this column to be used by the filter component.
 
 ### Elements Configuration
 
@@ -183,7 +192,7 @@ elements: {
         container: {
             className: "flex items-center gap-4 py-2"
         },
-        filter: {
+        item: {
             label: {
                 className: "text-sm font-medium text-gray-700"
             },
@@ -239,7 +248,7 @@ All nested objects in elements accept:
     - container (object, optional)
         - className, attributes
     - button (object, optional)
-        - primary (object, optional): Default button style
+        - default (object, optional): Default button style
             - className, attributes
         - active (object, optional): Current page button style
             - className, attributes
@@ -269,7 +278,7 @@ All nested objects in elements accept:
 - filter (object, optional)
     - container (object, optional): Wrapper for all filters.
         - className, attributes
-    - filter (object, optional): Individual filter styling.
+    - item (object, optional): Individual filter styling.
         - container (object, optional)
             - className, attributes
         - label (object, optional)
@@ -355,6 +364,31 @@ components: {
         - type ("button" | "select", required): Filter input type.
         - values ((string | null)[], required): Array of filter values. If `null` is not present, it will automatically be prepended to represent the unfiltered state.
 
+### Response format
+
+The server is expected to respond with JSON in the following format:
+
+```json
+{
+    "totalRecords": 95,
+    "pagination": { "page": 1, "pageSize": 20, "totalPages": 5 },
+    "data": [
+        [
+            { "column": "name", "value": "John", "className": "font-bold" },
+            { "column": "age", "value": 30 },
+            { "column": "city", "value": null }
+        ]
+    ]
+}
+```
+
+- totalRecords (number, required): Number of records across all pages.
+- pagination (object, optional): Required when the pagination component is active.
+- data (required): Array of rows. Each row has to contain a cell for every configured column.
+    - column (string, required): Column key.
+    - value (string | number | null, required): Cell content. `null` is displayed as an empty cell.
+    - className (string, optional): Replaces the default CSS classes of the cell.
+
 ### Notes
 
 - All properties marked “optional” can be omitted; if omitted and defaults are defined, those defaults are applied.
@@ -382,11 +416,36 @@ customSearchElement.addEventListener("keyup", function (event) {
     clearTimeout(searchTimeout);
 
     searchTimeout = setTimeout(() => {
-        fetchTable.client.search = customSearchElement.value;
+        fetchTable.client.searchQuery = customSearchElement.value;
         fetchTable.refreshData();
     }, 500);
 });
 ```
+
+## Development
+
+The project uses [pnpm](https://pnpm.io). Install dependencies and the browser used by the E2E tests:
+
+```shell
+pnpm install
+pnpm exec playwright install chromium
+```
+
+| Command             | Description                                                                          |
+|---------------------|--------------------------------------------------------------------------------------|
+| `pnpm dev`          | Starts the playground: a live table connected to a mock API, built directly from src |
+| `pnpm test`         | Runs unit and functional tests (Vitest, jsdom)                                       |
+| `pnpm test:watch`   | Runs unit and functional tests in the watch mode                                     |
+| `pnpm test:e2e`     | Runs tests in a real browser (Playwright), including the files from dist             |
+| `pnpm test:e2e:ui`  | Opens the Playwright UI, where every step of a test can be inspected                 |
+| `pnpm typecheck`    | Checks types of the library, the tests and the playground                            |
+| `pnpm build`        | Builds the library                                                                   |
+
+Tests are divided into three layers which share the same mock API (`test/support/mock-api.ts`):
+
+- `test/unit` - single modules, schemas and utilities.
+- `test/functional` - complete table used through the public API.
+- `test/e2e` - user scenarios in the playground and a smoke test of the distributed files.
 
 ## License
 

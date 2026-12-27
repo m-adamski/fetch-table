@@ -218,3 +218,4 @@ export declare const configSchema: z.ZodMiniObject<{
     }, z.core.$strip>;
 }, z.core.$strip>;
 export type ConfigSchema = z.infer<typeof configSchema>;
+export type ConfigInputSchema = z.input<typeof configSchema>;
