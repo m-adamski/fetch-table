@@ -44,8 +44,7 @@ describe("Search", () => {
         expect(lastParams().get("pagination[page]")).toBe("1");
     });
 
-    // Known bug: the page is always set to 1 when the search query is not empty
-    it.fails("should allow navigating between pages of the results", async () => {
+    it("should allow navigating between pages of the results", async () => {
         const { lastParams } = await mountWithFakeTimers();
 
         type("marketing");
@@ -56,8 +55,7 @@ describe("Search", () => {
         expect(lastParams().get("pagination[page]")).toBe("2");
     });
 
-    // Known bug: key presses are ignored while data is loading
-    it.fails("should not lose text typed while data is loading", async () => {
+    it("should not lose text typed while data is loading", async () => {
         const { table, lastParams } = await mountWithFakeTimers();
 
         table.refreshData();

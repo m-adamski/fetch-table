@@ -1228,27 +1228,25 @@
 			this._pagination = null;
 			this._searchQuery = null;
 			this._filter = [];
+			this._abortController = null;
 			this._config = config;
 			this._eventDispatcher = eventDispatcher;
 		}
 		refresh() {
 			if (this._config.debug) console.info("Refreshing data..");
-			const fetchRequest = this.generateRequest();
+			this._abortController?.abort();
+			this._abortController = new AbortController();
+			const signal = this._abortController.signal;
+			const fetchRequest = this.generateRequest(signal);
 			this._eventDispatcher.dispatch("before-data-fetch", fetchRequest);
-			fetch(fetchRequest).then((response) => {
-				if (response.ok) response.json().then((data) => {
-					const responseData = responseSchema.parse(data);
-					this._eventDispatcher.dispatch("data-fetch", responseData);
-					this._eventDispatcher.dispatch("after-data-fetch");
-				}).catch((error) => {
-					if (this._config.debug) console.error(error);
-					this._eventDispatcher.dispatch("data-fetch-error", { error });
-					this._eventDispatcher.dispatch("after-data-fetch");
-				});
+			this.fetchData(fetchRequest).then((data) => {
+				if (!signal.aborted) this._eventDispatcher.dispatch("data-fetch", data);
 			}).catch((error) => {
+				if (signal.aborted) return;
 				if (this._config.debug) console.error(error);
 				this._eventDispatcher.dispatch("data-fetch-error", { error });
-				this._eventDispatcher.dispatch("after-data-fetch");
+			}).finally(() => {
+				if (!signal.aborted) this._eventDispatcher.dispatch("after-data-fetch");
 			});
 		}
 		get sort() {
@@ -1267,6 +1265,10 @@
 			return this._searchQuery;
 		}
 		set searchQuery(value) {
+			if (this._pagination !== null && (value ?? "") !== (this._searchQuery ?? "")) this._pagination = {
+				...this._pagination,
+				page: 1
+			};
 			this._searchQuery = value;
 		}
 		get filters() {
@@ -1285,13 +1287,20 @@
 			const index = this._filter.findIndex((f) => f.columnName === columnName);
 			if (index !== -1) this._filter.splice(index, 1);
 		}
-		generateRequest() {
-			const ajaxURL = this._config.ajaxMethod === "GET" ? this._config.ajaxURL + "?" + this.generateURLSearchParams() : this._config.ajaxURL;
+		async fetchData(request) {
+			const response = await fetch(request);
+			if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+			return responseSchema.parse(await response.json());
+		}
+		generateRequest(signal) {
+			const separator = this._config.ajaxURL.includes("?") ? "&" : "?";
+			const ajaxURL = this._config.ajaxMethod === "GET" ? this._config.ajaxURL + separator + this.generateURLSearchParams() : this._config.ajaxURL;
 			const ajaxBody = this._config.ajaxMethod === "POST" ? JSON.stringify(this.generateRequestBody()) : null;
 			return new Request(ajaxURL, {
 				method: this._config.ajaxMethod,
 				headers: this._config.ajaxHeaders,
-				body: ajaxBody
+				body: ajaxBody,
+				signal
 			});
 		}
 		generateRequestBody() {
@@ -1303,7 +1312,7 @@
 			if (this._pagination !== null) requestBody = {
 				...requestBody,
 				pagination: {
-					page: this._searchQuery !== null && this._searchQuery !== "" ? 1 : this._pagination.page,
+					page: this._pagination.page,
 					size: this._pagination.pageSize
 				}
 			};
@@ -1324,7 +1333,7 @@
 			let params = new URLSearchParams();
 			if (this._searchQuery !== null) params.append("search", this._searchQuery);
 			if (this._pagination !== null) {
-				params.append("pagination[page]", this._searchQuery !== null && this._searchQuery !== "" ? "1" : this._pagination.page.toString());
+				params.append("pagination[page]", this._pagination.page.toString());
 				params.append("pagination[size]", this._pagination.pageSize.toString());
 			}
 			if (this._sort !== null) {
@@ -1422,7 +1431,7 @@
 					attributes: this._config.elements?.table?.tableBody?.tableRow?.attributes
 				});
 				const placeholderCellElement = createElement("td", {
-					colSpan: this._config.columns.length,
+					colSpan: Object.keys(this._config.columns).length,
 					className: this._config.elements?.table?.placeholder?.className || this._config.elements?.table?.tableBody?.tableCell?.className,
 					attributes: this._config.elements?.table?.placeholder?.attributes,
 					innerHTML: this._config.elements?.table?.placeholder?.innerHTML
@@ -1510,16 +1519,14 @@
 				sizeSelectElement.appendChild(optionElement);
 			});
 			sizeSelectElement.addEventListener("change", () => {
-				if (!this._isLoading) {
-					if (this._config.debug) console.info(`[Pagination Component] Changing page size to ${sizeSelectElement.value}`);
-					let pagination = {
-						page: 1,
-						pageSize: parseInt(sizeSelectElement.value)
-					};
-					this._eventDispatcher.dispatch("pagination-size-change", pagination);
-					this._client.pagination = pagination;
-					this._client.refresh();
-				}
+				if (this._config.debug) console.info(`[Pagination Component] Changing page size to ${sizeSelectElement.value}`);
+				let pagination = {
+					page: 1,
+					pageSize: parseInt(sizeSelectElement.value)
+				};
+				this._eventDispatcher.dispatch("pagination-size-change", pagination);
+				this._client.pagination = pagination;
+				this._client.refresh();
 			});
 			this._elements.sizeContainer.innerHTML = this._config.elements?.pagination?.sizeSelector?.container?.innerHTML ?? "";
 			this._elements.sizeContainer.appendChild(sizeSelectElement);
@@ -1576,7 +1583,7 @@
 				const createButtonElement = (pageNumber, isActive = false) => {
 					const buttonElement = createElement("button", {
 						className: isActive ? this._config.elements?.pagination?.button?.active?.className || this._config.elements?.pagination?.button?.default?.className : this._config.elements?.pagination?.button?.default?.className,
-						attributes: this._config.elements?.pagination?.button?.active?.attributes,
+						attributes: isActive ? this._config.elements?.pagination?.button?.active?.attributes : this._config.elements?.pagination?.button?.default?.attributes,
 						innerText: pageNumber.toString(),
 						type: "button"
 					});
@@ -1600,26 +1607,24 @@
 				const createEllipsisElement = () => {
 					return createElement("span", {
 						className: this._config.elements?.pagination?.button?.ellipsis?.className || this._config.elements?.pagination?.button?.default?.className,
-						attributes: this._config.elements?.pagination?.button?.previous?.attributes,
+						attributes: this._config.elements?.pagination?.button?.ellipsis?.attributes,
 						innerHTML: this._config.elements?.pagination?.button?.ellipsis?.innerHTML || ".."
 					});
 				};
 				const firstButtonElement = createButtonElement(1, 1 === paginationData.page);
 				this._elements.container?.appendChild(firstButtonElement);
-				if (paginationData.page > 4) this._elements.container?.appendChild(createEllipsisElement());
-				if (paginationData.page < 5) for (let i = 2; i <= Math.min(5, paginationData.totalPages - 1); i++) {
-					const buttonElement = createButtonElement(i, i === paginationData.page);
-					this._elements.container?.appendChild(buttonElement);
+				let rangeStart = paginationData.page - 1;
+				let rangeEnd = paginationData.page + 1;
+				if (paginationData.page < 5) {
+					rangeStart = 2;
+					rangeEnd = Math.min(5, paginationData.totalPages - 1);
+				} else if (paginationData.page > paginationData.totalPages - 4) {
+					rangeStart = Math.max(paginationData.totalPages - 4, 2);
+					rangeEnd = paginationData.totalPages - 1;
 				}
-				else if (paginationData.page > paginationData.totalPages - 4) for (let i = Math.max(paginationData.totalPages - 4, 2); i <= paginationData.totalPages - 1; i++) {
-					const buttonElement = createButtonElement(i, i === paginationData.page);
-					this._elements.container?.appendChild(buttonElement);
-				}
-				else for (let i = paginationData.page - 1; i <= paginationData.page + 1; i++) {
-					const buttonElement = createButtonElement(i, i === paginationData.page);
-					this._elements.container?.appendChild(buttonElement);
-				}
-				if (paginationData.page <= paginationData.totalPages - 4) this._elements.container?.appendChild(createEllipsisElement());
+				if (rangeStart > 2) this._elements.container?.appendChild(createEllipsisElement());
+				for (let i = rangeStart; i <= rangeEnd; i++) this._elements.container?.appendChild(createButtonElement(i, i === paginationData.page));
+				if (rangeEnd < paginationData.totalPages - 1) this._elements.container?.appendChild(createEllipsisElement());
 				if (paginationData.totalPages > 1) {
 					const lastButton = createButtonElement(paginationData.totalPages, paginationData.totalPages === paginationData.page);
 					this._elements.container?.appendChild(lastButton);
@@ -1678,16 +1683,14 @@
 			containerElement.appendChild(inputElement);
 			let inputTimeout = null;
 			inputElement.addEventListener("keyup", () => {
-				if (!this._isLoading) {
-					clearTimeout(inputTimeout);
-					inputTimeout = setTimeout(() => {
-						if (this._config.debug) console.info(`[Search Component] Searching for "${inputElement.value}"`);
-						let searchQuery = inputElement.value;
-						this._eventDispatcher.dispatch("search-change", searchQuery);
-						this._client.searchQuery = searchQuery;
-						this._client.refresh();
-					}, 500);
-				}
+				clearTimeout(inputTimeout);
+				inputTimeout = setTimeout(() => {
+					if (this._config.debug) console.info(`[Search Component] Searching for "${inputElement.value}"`);
+					let searchQuery = inputElement.value;
+					this._eventDispatcher.dispatch("search-change", searchQuery);
+					this._client.searchQuery = searchQuery;
+					this._client.refresh();
+				}, 500);
 			});
 		}
 	};
@@ -1739,22 +1742,19 @@
 							}));
 						});
 						filterElement.addEventListener("change", () => {
-							if (!this._isLoading) {
-								if (this._config.debug) console.info(`[Filter Component] Changing filter value of column ${filter.columnName} to ${filterElement.value}`);
-								if (filterElement.value === "ALL") {
-									this._eventDispatcher.dispatch("filter-value-change", null);
-									this._client.removeFilter(filter.columnName);
-								} else {
-									const currentFilter = {
-										columnName: filter.columnName,
-										value: filterElement.value
-									};
-									this._eventDispatcher.dispatch("filter-value-change", currentFilter);
-									this._client.addFilter(currentFilter, true);
-									this._client.refresh();
-								}
-								this._client.refresh();
+							if (this._config.debug) console.info(`[Filter Component] Changing filter value of column ${filter.columnName} to ${filterElement.value}`);
+							if (filterElement.value === "ALL") {
+								this._eventDispatcher.dispatch("filter-value-change", null);
+								this._client.removeFilter(filter.columnName);
+							} else {
+								const currentFilter = {
+									columnName: filter.columnName,
+									value: filterElement.value
+								};
+								this._eventDispatcher.dispatch("filter-value-change", currentFilter);
+								this._client.addFilter(currentFilter, true);
 							}
+							this._client.refresh();
 						});
 						filterContainerElement.appendChild(filterElement);
 					} else {
@@ -1775,11 +1775,17 @@
 									if (this._config.debug) console.info(`[Filter Component] Changing filter value of column ${filter.columnName} to ${value}`);
 									filterElement.querySelectorAll("button").forEach((button) => {
 										button.className = this._config.elements?.filter?.item?.button?.button?.default?.className ?? "";
-										Object.entries(this._config.elements?.filter?.item?.button?.button?.default?.attributes ?? {}).forEach(([key]) => {
+										Object.keys(this._config.elements?.filter?.item?.button?.button?.active?.attributes ?? {}).forEach((key) => {
 											button.removeAttribute(key);
+										});
+										Object.entries(this._config.elements?.filter?.item?.button?.button?.default?.attributes ?? {}).forEach(([key, value]) => {
+											button.setAttribute(key, value);
 										});
 									});
 									buttonElement.className = this._config.elements?.filter?.item?.button?.button?.active?.className ?? "";
+									Object.keys(this._config.elements?.filter?.item?.button?.button?.default?.attributes ?? {}).forEach((key) => {
+										buttonElement.removeAttribute(key);
+									});
 									Object.entries(this._config.elements?.filter?.item?.button?.button?.active?.attributes ?? {}).forEach(([key, value]) => {
 										buttonElement.setAttribute(key, value);
 									});

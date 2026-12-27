@@ -83,25 +83,22 @@ export default class FilterComponent extends Component {
                         });
 
                         filterElement.addEventListener("change", () => {
-                            if (!this._isLoading) {
-                                if (this._config.debug) console.info(`[Filter Component] Changing filter value of column ${ filter.columnName } to ${ filterElement.value }`);
+                            if (this._config.debug) console.info(`[Filter Component] Changing filter value of column ${ filter.columnName } to ${ filterElement.value }`);
 
-                                if (filterElement.value === "ALL") {
-                                    this._eventDispatcher.dispatch("filter-value-change", null);
-                                    this._client.removeFilter(filter.columnName);
-                                } else {
-                                    const currentFilter: Filter = {
-                                        columnName: filter.columnName,
-                                        value: filterElement.value
-                                    };
+                            if (filterElement.value === "ALL") {
+                                this._eventDispatcher.dispatch("filter-value-change", null);
+                                this._client.removeFilter(filter.columnName);
+                            } else {
+                                const currentFilter: Filter = {
+                                    columnName: filter.columnName,
+                                    value: filterElement.value
+                                };
 
-                                    this._eventDispatcher.dispatch("filter-value-change", currentFilter);
-                                    this._client.addFilter(currentFilter, true);
-                                    this._client.refresh();
-                                }
-
-                                this._client.refresh();
+                                this._eventDispatcher.dispatch("filter-value-change", currentFilter);
+                                this._client.addFilter(currentFilter, true);
                             }
+
+                            this._client.refresh();
                         });
 
                         filterContainerElement.appendChild(filterElement);
@@ -135,12 +132,19 @@ export default class FilterComponent extends Component {
                                     buttons.forEach((button) => {
                                         button.className = this._config.elements?.filter?.item?.button?.button?.default?.className ?? "";
 
-                                        Object.entries(this._config.elements?.filter?.item?.button?.button?.default?.attributes ?? {}).forEach(([key]) => {
+                                        Object.keys(this._config.elements?.filter?.item?.button?.button?.active?.attributes ?? {}).forEach((key) => {
                                             button.removeAttribute(key);
+                                        });
+
+                                        Object.entries(this._config.elements?.filter?.item?.button?.button?.default?.attributes ?? {}).forEach(([key, value]) => {
+                                            button.setAttribute(key, value);
                                         });
                                     });
 
                                     buttonElement.className = this._config.elements?.filter?.item?.button?.button?.active?.className ?? "";
+                                    Object.keys(this._config.elements?.filter?.item?.button?.button?.default?.attributes ?? {}).forEach((key) => {
+                                        buttonElement.removeAttribute(key);
+                                    });
                                     Object.entries(this._config.elements?.filter?.item?.button?.button?.active?.attributes ?? {}).forEach(([key, value]) => {
                                         buttonElement.setAttribute(key, value);
                                     });

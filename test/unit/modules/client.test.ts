@@ -49,8 +49,7 @@ describe("Client", () => {
             });
         });
 
-        // Known bug: "?" is always appended, even when the URL already contains a query string
-        it.fails("should keep the query string of the configured URL", async () => {
+        it("should keep the query string of the configured URL", async () => {
             const { client, requests } = createClient(config => {
                 config.ajaxURL = `${ API_URL }?tenant=1`;
             });
@@ -91,8 +90,7 @@ describe("Client", () => {
             expect(await requests[0].json()).toEqual({});
         });
 
-        // Known bug: the page is always set to 1 when the search query is not empty
-        it.fails("should send the selected page while searching", async () => {
+        it("should send the selected page while searching", async () => {
             const { client, requests } = createClient(usePost);
 
             client.searchQuery = "foo";
@@ -151,8 +149,7 @@ describe("Client", () => {
             expect(events).toEqual([ "before-data-fetch", "data-fetch-error", "after-data-fetch" ]);
         });
 
-        // Known bug: responses with an error status are silently ignored
-        it.fails("should report an error when the server responds with an error status", async () => {
+        it("should report an error when the server responds with an error status", async () => {
             const { client, events } = createClient(undefined, async () => Response.json({}, { status: 500 }));
 
             client.refresh();
@@ -160,6 +157,34 @@ describe("Client", () => {
 
             expect(events).toEqual([ "before-data-fetch", "data-fetch-error", "after-data-fetch" ]);
         });
+    });
+
+    it("should ignore the response of an outdated request", async () => {
+        const responses: ((response: Response) => void)[] = [];
+        const { client, dispatcher, events } = createClient(undefined, () => new Promise(resolve => responses.push(resolve)));
+        const listener = vi.fn();
+
+        dispatcher.register("data-fetch", listener);
+        client.refresh();
+        client.refresh();
+        responses[1](Response.json({ totalRecords: 2, data: [] }));
+        await settle();
+        responses[0](Response.json({ totalRecords: 1, data: [] }));
+        await settle();
+
+        expect(listener.mock.calls).toEqual([ [ { totalRecords: 2, data: [] } ] ]);
+        expect(events).toEqual([ "before-data-fetch", "before-data-fetch", "data-fetch", "after-data-fetch" ]);
+    });
+
+    it("should return to the first page only when the search query changes", () => {
+        const { client } = createClient();
+
+        client.pagination = { page: 3, pageSize: 10 };
+        client.searchQuery = "";
+        expect(client.pagination.page).toBe(3);
+
+        client.searchQuery = "foo";
+        expect(client.pagination.page).toBe(1);
     });
 
     describe("filters", () => {

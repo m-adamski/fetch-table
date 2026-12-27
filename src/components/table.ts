@@ -121,7 +121,7 @@ export default class TableComponent extends Component {
             });
 
             const placeholderCellElement = createElement("td", {
-                colSpan: this._config.columns.length,
+                colSpan: Object.keys(this._config.columns).length,
                 className: this._config.elements?.table?.placeholder?.className || this._config.elements?.table?.tableBody?.tableCell?.className,
                 attributes: this._config.elements?.table?.placeholder?.attributes,
                 innerHTML: this._config.elements?.table?.placeholder?.innerHTML,

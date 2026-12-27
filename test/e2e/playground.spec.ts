@@ -58,8 +58,7 @@ for (const method of ["GET", "POST"]) {
             await expect(page.getByText("No data available")).toBeVisible();
         });
 
-        // Known bug: the page is always set to 1 when the search query is not empty
-        test.fail("navigates between pages of search results", async ({ page }) => {
+        test("navigates between pages of search results", async ({ page }) => {
             await search(page, "marketing");
             await expect(page.getByText("1 - 10 of 47 entries")).toBeVisible();
 
@@ -69,8 +68,7 @@ for (const method of ["GET", "POST"]) {
     });
 }
 
-// Known bug: the table stays in the loading state forever
-test.fail("recovers after a server error", async ({ page }) => {
+test("recovers after a server error", async ({ page }) => {
     await page.goto("/");
     await expect(rows(page)).toHaveCount(10);
 

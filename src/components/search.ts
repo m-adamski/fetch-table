@@ -38,20 +38,18 @@ export default class SearchComponent extends Component {
 
         let inputTimeout: any = null;
         inputElement.addEventListener("keyup", () => {
-            if (!this._isLoading) {
-                clearTimeout(inputTimeout);
+            clearTimeout(inputTimeout);
 
-                inputTimeout = setTimeout(() => {
-                    if (this._config.debug) console.info(`[Search Component] Searching for "${ inputElement.value }"`);
+            inputTimeout = setTimeout(() => {
+                if (this._config.debug) console.info(`[Search Component] Searching for "${ inputElement.value }"`);
 
-                    // Get search query, dispatch event and refresh data
-                    let searchQuery: string = inputElement.value;
+                // Get search query, dispatch event and refresh data
+                let searchQuery: string = inputElement.value;
 
-                    this._eventDispatcher.dispatch("search-change", searchQuery);
-                    this._client.searchQuery = searchQuery;
-                    this._client.refresh();
-                }, 500);
-            }
+                this._eventDispatcher.dispatch("search-change", searchQuery);
+                this._client.searchQuery = searchQuery;
+                this._client.refresh();
+            }, 500);
         });
     }
 }

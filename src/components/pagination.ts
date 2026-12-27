@@ -98,19 +98,17 @@ export default class PaginationComponent extends Component {
         });
 
         sizeSelectElement.addEventListener("change", () => {
-            if (!this._isLoading) {
-                if (this._config.debug) console.info(`[Pagination Component] Changing page size to ${ sizeSelectElement.value }`);
+            if (this._config.debug) console.info(`[Pagination Component] Changing page size to ${ sizeSelectElement.value }`);
 
-                // Create the pagination object, dispatch event and refresh data
-                let pagination: Pagination = {
-                    page: 1,
-                    pageSize: parseInt(sizeSelectElement.value)
-                };
+            // Create the pagination object, dispatch event and refresh data
+            let pagination: Pagination = {
+                page: 1,
+                pageSize: parseInt(sizeSelectElement.value)
+            };
 
-                this._eventDispatcher.dispatch("pagination-size-change", pagination);
-                this._client.pagination = pagination;
-                this._client.refresh();
-            }
+            this._eventDispatcher.dispatch("pagination-size-change", pagination);
+            this._client.pagination = pagination;
+            this._client.refresh();
         });
 
         this._elements.sizeContainer.innerHTML = this._config.elements?.pagination?.sizeSelector?.container?.innerHTML ?? "";
@@ -201,7 +199,7 @@ export default class PaginationComponent extends Component {
             const createButtonElement = (pageNumber: number, isActive: boolean = false) => {
                 const buttonElement = createElement("button", {
                     className: isActive ? this._config.elements?.pagination?.button?.active?.className || this._config.elements?.pagination?.button?.default?.className : this._config.elements?.pagination?.button?.default?.className,
-                    attributes: this._config.elements?.pagination?.button?.active?.attributes,
+                    attributes: isActive ? this._config.elements?.pagination?.button?.active?.attributes : this._config.elements?.pagination?.button?.default?.attributes,
                     innerText: pageNumber.toString(),
                     type: "button"
                 });
@@ -231,7 +229,7 @@ export default class PaginationComponent extends Component {
             const createEllipsisElement = () => {
                 return createElement("span", {
                     className: this._config.elements?.pagination?.button?.ellipsis?.className || this._config.elements?.pagination?.button?.default?.className,
-                    attributes: this._config.elements?.pagination?.button?.previous?.attributes,
+                    attributes: this._config.elements?.pagination?.button?.ellipsis?.attributes,
                     innerHTML: this._config.elements?.pagination?.button?.ellipsis?.innerHTML || "..",
                 });
             }
@@ -240,34 +238,32 @@ export default class PaginationComponent extends Component {
             const firstButtonElement = createButtonElement(1, 1 === paginationData.page);
             this._elements.container?.appendChild(firstButtonElement);
 
-            // Add ellipsis after the first page if needed (on page 5 or more)
-            if (paginationData.page > 4) {
-                this._elements.container?.appendChild(createEllipsisElement());
-            }
-
-            // Show pages around the current page
+            // Range of pages displayed between the first and the last one
             // Example: 1 2 3 4 5 .. 20
             // Example: 1 .. 4 5 6 .. 20
             // Example: 1 .. 16 17 18 19 20
+            let rangeStart = paginationData.page - 1;
+            let rangeEnd = paginationData.page + 1;
+
             if (paginationData.page < 5) {
-                for (let i = 2; i <= Math.min(5, paginationData.totalPages - 1); i++) {
-                    const buttonElement = createButtonElement(i, i === paginationData.page);
-                    this._elements.container?.appendChild(buttonElement);
-                }
+                rangeStart = 2;
+                rangeEnd = Math.min(5, paginationData.totalPages - 1);
             } else if (paginationData.page > paginationData.totalPages - 4) {
-                for (let i = Math.max(paginationData.totalPages - 4, 2); i <= paginationData.totalPages - 1; i++) {
-                    const buttonElement = createButtonElement(i, i === paginationData.page);
-                    this._elements.container?.appendChild(buttonElement);
-                }
-            } else {
-                for (let i = paginationData.page - 1; i <= paginationData.page + 1; i++) {
-                    const buttonElement = createButtonElement(i, i === paginationData.page);
-                    this._elements.container?.appendChild(buttonElement);
-                }
+                rangeStart = Math.max(paginationData.totalPages - 4, 2);
+                rangeEnd = paginationData.totalPages - 1;
             }
 
-            // Add ellipsis before the last page if needed
-            if (paginationData.page <= paginationData.totalPages - 4) {
+            // Add ellipsis only when some pages after the first one are skipped
+            if (rangeStart > 2) {
+                this._elements.container?.appendChild(createEllipsisElement());
+            }
+
+            for (let i = rangeStart; i <= rangeEnd; i++) {
+                this._elements.container?.appendChild(createButtonElement(i, i === paginationData.page));
+            }
+
+            // Add ellipsis only when some pages before the last one are skipped
+            if (rangeEnd < paginationData.totalPages - 1) {
                 this._elements.container?.appendChild(createEllipsisElement());
             }
 

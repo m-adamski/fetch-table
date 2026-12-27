@@ -78,8 +78,7 @@ describe("Filter", () => {
         expect(texts("button.active")).toEqual([ "Sales" ]);
     });
 
-    // Known bug: attributes of the default button are removed instead of the active ones
-    it.fails("should move the active attributes to the selected button", async () => {
+    it("should move the active attributes to the selected button", async () => {
         await mountTable({
             customize: config => {
                 config.elements!.filter = {
@@ -93,8 +92,16 @@ describe("Filter", () => {
         expect(texts("[aria-pressed]")).toEqual([ "Sales" ]);
     });
 
-    // Known bug: refresh() is called twice for select filters
-    it.fails("should send a single request when a select filter changes", async () => {
+    it("should apply a select filter changed while data is loading", async () => {
+        const { table, lastParams } = await mountTable();
+
+        table.refreshData();
+        await select(TYPE_FILTER, "Administrator");
+
+        expect(lastParams().get("filter[0]")).toBe("type=Administrator");
+    });
+
+    it("should send a single request when a select filter changes", async () => {
         const { requests } = await mountTable();
 
         await select(TYPE_FILTER, "Member");

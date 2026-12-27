@@ -69,8 +69,7 @@ describe("Table", () => {
         expect(texts("tbody td")).toEqual([ "No data available" ]);
     });
 
-    // Known bug: the number of columns is read from the "length" property of an object
-    it.fails("should stretch the placeholder across all columns", async () => {
+    it("should stretch the placeholder across all columns", async () => {
         await mountTable({ backend: emptyResponse });
 
         expect(query<HTMLTableCellElement>("tbody td").colSpan).toBe(5);
@@ -110,8 +109,7 @@ describe("Table", () => {
         });
     });
 
-    // Known bug: "after-data-fetch" is not dispatched, so the table stays in the loading state forever
-    it.fails("should stay usable after the server responds with an error", async () => {
+    it("should stay usable after the server responds with an error", async () => {
         let status = 500;
         const { requests } = await mountTable({
             backend: async () => status === 200 ? emptyResponse() : Response.json({}, { status }),

@@ -24,15 +24,29 @@ describe("Pagination", () => {
         expect(pages()).toBe(expected);
     });
 
-    // Known bug: page 6 is not available and there is no ellipsis in its place
-    it.fails("should not skip pages without an ellipsis", async () => {
+    it("should mark every skipped page with an ellipsis", async () => {
+        for (let total = 1; total <= 15; total++) {
+            for (let page = 1; page <= total; page++) {
+                await mountTable({ backend: respondWithPage(page, total) });
+
+                const items = pages().split(" ");
+                const numbers = items.filter(item => item !== "..").map(Number);
+                const expected = numbers.flatMap((number, index) =>
+                    index > 0 && number - numbers[index - 1] > 1 ? [ "..", String(number) ] : [ String(number) ]);
+
+                expect(items, `page ${ page } of ${ total }`).toEqual(expected);
+                expect(numbers).toEqual(expect.arrayContaining([ 1, page, total ]));
+            }
+        }
+    });
+
+    it("should not skip pages without an ellipsis", async () => {
         await mountTable({ backend: respondWithPage(4, 7) });
 
         expect(pages()).not.toContain("5 7");
     });
 
-    // Known bug: the ellipsis is rendered between consecutive pages
-    it.fails("should not render an ellipsis when no page is skipped", async () => {
+    it("should not render an ellipsis when no page is skipped", async () => {
         await mountTable({ backend: respondWithPage(1, 5) });
 
         expect(pages()).toBe("1 2 3 4 5");
@@ -94,8 +108,7 @@ describe("Pagination", () => {
         expect(query("#table").textContent).toContain("91-95 of 95, page 10 of 10");
     });
 
-    // Known bug: attributes of the active button are applied to every page button
-    it.fails("should apply active attributes only to the current page", async () => {
+    it("should apply active attributes only to the current page", async () => {
         await mountTable({
             customize: config => {
                 config.elements!.pagination!.button!.active = { attributes: { "aria-current": "page" } };
@@ -103,5 +116,25 @@ describe("Pagination", () => {
         });
 
         expect(texts("nav [aria-current]")).toEqual([ "1" ]);
+    });
+
+    it("should apply attributes of the ellipsis", async () => {
+        await mountTable({
+            customize: config => {
+                config.elements!.pagination!.button!.ellipsis = { attributes: { "aria-hidden": "true" } };
+            },
+        });
+
+        expect(texts("nav [aria-hidden]")).toEqual([ ".." ]);
+    });
+
+    it("should apply the page size changed while data is loading", async () => {
+        const { table, lastParams } = await mountTable();
+
+        table.refreshData();
+        await select(`select[name="ft-size-selector"]`, "50");
+
+        expect(lastParams().get("pagination[size]")).toBe("50");
+        expect(document.querySelectorAll("tbody tr")).toHaveLength(50);
     });
 });

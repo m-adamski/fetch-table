@@ -52,24 +52,28 @@ const fetchTable = new FetchTable("#table", {
             label: "Name",
             sortable: true,
             searchable: true,
+            filterable: true,
         },
         emailAddress: {
             type: "text",
             label: "Email Address",
             sortable: true,
             searchable: true,
+            filterable: true,
         },
         age: {
             type: "text",
             label: "Age",
             sortable: true,
             searchable: true,
+            filterable: true,
         },
         city: {
             type: "text",
             label: "City",
             sortable: true,
             searchable: true,
+            filterable: true,
         },
     },
     components: {
@@ -131,7 +135,8 @@ columns: {
         type: "text",
         label: "Name", 
         sortable: true, 
-        searchable: true
+        searchable: true,
+        filterable: true
     }
 }
 ```
@@ -150,6 +155,9 @@ columns: {
 
 - searchable (boolean, required)
     - Includes this column in global search queries.
+
+- filterable (boolean, required)
+    - Allows this column to be used by the filter component.
 
 ### Elements Configuration
 
@@ -183,7 +191,7 @@ elements: {
         container: {
             className: "flex items-center gap-4 py-2"
         },
-        filter: {
+        item: {
             label: {
                 className: "text-sm font-medium text-gray-700"
             },
@@ -239,7 +247,7 @@ All nested objects in elements accept:
     - container (object, optional)
         - className, attributes
     - button (object, optional)
-        - primary (object, optional): Default button style
+        - default (object, optional): Default button style
             - className, attributes
         - active (object, optional): Current page button style
             - className, attributes
@@ -269,7 +277,7 @@ All nested objects in elements accept:
 - filter (object, optional)
     - container (object, optional): Wrapper for all filters.
         - className, attributes
-    - filter (object, optional): Individual filter styling.
+    - item (object, optional): Individual filter styling.
         - container (object, optional)
             - className, attributes
         - label (object, optional)
@@ -382,7 +390,7 @@ customSearchElement.addEventListener("keyup", function (event) {
     clearTimeout(searchTimeout);
 
     searchTimeout = setTimeout(() => {
-        fetchTable.client.search = customSearchElement.value;
+        fetchTable.client.searchQuery = customSearchElement.value;
         fetchTable.refreshData();
     }, 500);
 });
@@ -412,9 +420,6 @@ Tests are divided into three layers which share the same mock API (`test/support
 - `test/unit` - single modules, schemas and utilities.
 - `test/functional` - complete table used through the public API.
 - `test/e2e` - user scenarios in the playground and a smoke test of the distributed files.
-
-Tests marked with `it.fails` / `test.fail` describe known bugs. They start failing once the bug is fixed - remove the
-marker then.
 
 ## License
 
