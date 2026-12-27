@@ -6,7 +6,7 @@ export const responseSchema = z.object({
             z.object({
                 "column": z.string(),
                 "className": z.optional(z.string()),
-                "value": z.string()
+                "value": z.nullable(z.union([z.string(), z.number()]))
             })
         )
     ),

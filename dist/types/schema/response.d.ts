@@ -3,7 +3,7 @@ export declare const responseSchema: z.ZodMiniObject<{
     data: z.ZodMiniArray<z.ZodMiniArray<z.ZodMiniObject<{
         column: z.ZodMiniString<string>;
         className: z.ZodMiniOptional<z.ZodMiniString<string>>;
-        value: z.ZodMiniString<string>;
+        value: z.ZodMiniNullable<z.ZodMiniUnion<readonly [z.ZodMiniString<string>, z.ZodMiniNumber<number>]>>;
     }, z.core.$strip>>>;
     pagination: z.ZodMiniOptional<z.ZodMiniObject<{
         page: z.ZodMiniNumber<number>;

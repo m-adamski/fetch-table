@@ -154,7 +154,8 @@ columns: {
     - Enables sorting by this column when supported by your data source.
 
 - searchable (boolean, required)
-    - Includes this column in global search queries.
+    - Information for the backend whether this column should be included in search queries. The library itself does not
+      use it.
 
 - filterable (boolean, required)
     - Allows this column to be used by the filter component.
@@ -362,6 +363,31 @@ components: {
         - label (string, optional): Label displayed for the filter. If omitted, `columnName` is used.
         - type ("button" | "select", required): Filter input type.
         - values ((string | null)[], required): Array of filter values. If `null` is not present, it will automatically be prepended to represent the unfiltered state.
+
+### Response format
+
+The server is expected to respond with JSON in the following format:
+
+```json
+{
+    "totalRecords": 95,
+    "pagination": { "page": 1, "pageSize": 20, "totalPages": 5 },
+    "data": [
+        [
+            { "column": "name", "value": "John", "className": "font-bold" },
+            { "column": "age", "value": 30 },
+            { "column": "city", "value": null }
+        ]
+    ]
+}
+```
+
+- totalRecords (number, required): Number of records across all pages.
+- pagination (object, optional): Required when the pagination component is active.
+- data (required): Array of rows. Each row has to contain a cell for every configured column.
+    - column (string, required): Column key.
+    - value (string | number | null, required): Cell content. `null` is displayed as an empty cell.
+    - className (string, optional): Replaces the default CSS classes of the cell.
 
 ### Notes
 

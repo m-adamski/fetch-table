@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { click, mountTable, query, settle, texts } from "../support/mount-table";
 
-const respondWith = (value: string, className?: string) => async () => Response.json({
+const respondWith = (value: string | number | null, className?: string) => async () => Response.json({
     totalRecords: 1,
     pagination: { page: 1, pageSize: 10, totalPages: 1 },
     data: [ [ "id", "firstName", "type", "department", "status" ].map(column => ({ column, value, className })) ],
@@ -28,6 +28,16 @@ describe("Table", () => {
         expect(query("tbody td:first-child").children).toHaveLength(0);
         expect(query("tbody td:first-child").textContent).toBe("<b>value</b>");
         expect(query("tbody td:last-child").innerHTML).toBe("<b>value</b>");
+    });
+
+    it.each([
+        [ 0, "0" ],
+        [ 1.5, "1.5" ],
+        [ null, "" ],
+    ])("should render %j as \"%s\" in text and html columns", async (value, expected) => {
+        await mountTable({ backend: respondWith(value) });
+
+        expect(texts("tbody td")).toEqual(Array(5).fill(expected));
     });
 
     it("should apply configured classes and attributes", async () => {

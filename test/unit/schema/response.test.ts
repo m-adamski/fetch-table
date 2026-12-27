@@ -12,6 +12,10 @@ describe("responseSchema", () => {
         expect(responseSchema.safeParse({ data: [] }).success).toBe(false);
     });
 
+    it.each([ "text", "", 0, 1.5, null ])("should accept %j as a cell value", (value) => {
+        expect(responseSchema.safeParse({ totalRecords: 1, data: [ [ { column: "id", value } ] ] }).success).toBe(true);
+    });
+
     it("should reject a cell without a value", () => {
         expect(responseSchema.safeParse({ totalRecords: 1, data: [ [ { column: "id" } ] ] }).success).toBe(false);
     });
