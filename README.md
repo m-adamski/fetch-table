@@ -383,7 +383,7 @@ Columns with `sortable: true` can be sorted by clicking the header or by focusin
 by the same column again reverses the direction.
 
 Headers of sortable columns have the `aria-sort` attribute with the value `none`, `ascending` or `descending`, so the
-direction can be presented using only CSS classes:
+direction can be presented using only CSS classes. Example for Tailwind CSS:
 
 ```text
 elements: {
@@ -397,7 +397,15 @@ elements: {
 }
 ```
 
-The sort can be also [changed from the code](#changing-the-state).
+| Variant                        | Applies to                            |
+|--------------------------------|---------------------------------------|
+| `aria-[sort]:`                 | Headers of all sortable columns       |
+| `aria-[sort=none]:`            | Sortable columns not currently sorted |
+| `aria-[sort=ascending]:`       | The column sorted in ascending order  |
+| `aria-[sort=descending]:`      | The column sorted in descending order |
+
+See also the [complete Tailwind CSS configuration](#styling-with-tailwind-css). The sort can be also
+[changed from the code](#changing-the-state).
 
 ### Request format
 
@@ -479,6 +487,89 @@ The server is expected to respond with JSON in the following format:
 - Ensure column definitions follow the column schema to avoid validation errors.
 - Use querySelector in elements where supported to mount UI into existing DOM nodes; otherwise, components are created
   by the library.
+
+## Styling with Tailwind CSS
+
+A complete example of the `elements` configuration, which you can copy and adjust. The same configuration is used by the
+[playground](#development), so run `pnpm dev` to see it in action.
+
+```javascript
+const button = "inline-flex items-center rounded-sm px-3 py-2 font-semibold cursor-pointer disabled:cursor-default disabled:opacity-50";
+const defaultButton = `${ button } text-gray-900 hover:bg-gray-100`;
+const activeButton = `${ button } bg-indigo-600 text-white`;
+const field = "rounded-md bg-white px-3 py-1.5 outline-1 -outline-offset-1 outline-gray-300";
+
+const headerCell = [
+    "px-3 py-3 text-left font-semibold",
+
+    // Only sortable columns have the "aria-sort" attribute
+    "aria-[sort]:cursor-pointer aria-[sort]:hover:text-indigo-600 aria-[sort]:after:ml-1",
+    "aria-[sort=none]:after:content-['↕'] aria-[sort=none]:after:opacity-30",
+    "aria-[sort=ascending]:after:content-['↑']",
+    "aria-[sort=descending]:after:content-['↓']",
+
+    // Header focused with the keyboard
+    "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600",
+].join(" ");
+
+const elements = {
+    container: {
+        header: { className: "flex flex-wrap items-center justify-between gap-4 py-3" },
+        footer: { className: "flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 py-3" },
+    },
+    table: {
+        table: { className: "min-w-full divide-y divide-gray-300 text-sm" },
+        tableHead: { tableCell: { className: headerCell } },
+        tableBody: {
+            tableBody: { className: "divide-y divide-gray-200" },
+            tableRow: { className: "hover:bg-gray-50" },
+            tableCell: { className: "px-3 py-3 text-gray-600" },
+        },
+        placeholder: { className: "py-6 text-center text-gray-500", innerHTML: "No data available" },
+    },
+    search: {
+        input: { className: field, attributes: { placeholder: "Search.." } },
+    },
+    filter: {
+        container: { className: "flex flex-wrap gap-6" },
+        item: {
+            container: { className: "flex items-center gap-2" },
+            label: { className: "text-gray-700" },
+            select: { select: { className: field } },
+            button: {
+                button: { default: { className: defaultButton }, active: { className: activeButton } },
+            },
+        },
+    },
+    pagination: {
+        button: {
+            default: { className: defaultButton },
+            active: { className: activeButton, attributes: { "aria-current": "page" } },
+            previous: { innerHTML: "&lsaquo;", attributes: { "aria-label": "Previous page" } },
+            next: { innerHTML: "&rsaquo;", attributes: { "aria-label": "Next page" } },
+        },
+        sizeSelector: {
+            container: { className: "flex items-center gap-2", innerHTML: "<span>Rows per page</span>" },
+            select: { className: field },
+        },
+    },
+};
+```
+
+Pass it to the table together with the rest of the configuration:
+
+```text
+new FetchTable("#table", { ajaxURL: "/ajax-data", ajaxMethod: "GET", columns, components, elements });
+```
+
+Things to remember:
+
+- **Classes are replaced, not merged.** For example, `cellClassName` of a column replaces all classes from
+  `tableBody.tableCell`, so repeat those you want to keep: `px-3 py-3 text-gray-600 text-right`.
+- **Tailwind CSS has to find the classes in your files.** If the configuration is stored in a file which is not scanned,
+  e.g. a PHP class, add it with [`@source`](https://tailwindcss.com/docs/detecting-classes-in-source-files):
+  `@source "../src/Controller";`.
+- **Write complete class names.** Names built dynamically, e.g. `"text-" + color`, are not detected.
 
 ## Customizing functionality
 
