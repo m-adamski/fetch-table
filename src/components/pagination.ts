@@ -1,11 +1,11 @@
-import Component from "./component";
-import { ConfigSchema } from "../schema/config";
-import { ResponseSchema } from "../schema/response";
-import { Pagination } from "../interfaces/pagination";
-import { createElement } from "../utils/create-element";
-import { mountElement } from "../utils/mount-element";
-import EventDispatcher from "../modules/event-dispatcher";
-import Client from "../modules/client";
+import Component from "./component.js";
+import { ConfigSchema } from "../schema/config.js";
+import { ResponseSchema } from "../schema/response.js";
+import { Pagination } from "../interfaces/pagination.js";
+import { createElement } from "../utils/create-element.js";
+import { mountElement } from "../utils/mount-element.js";
+import EventDispatcher from "../modules/event-dispatcher.js";
+import Client from "../modules/client.js";
 
 export default class PaginationComponent extends Component {
     private _elements: {

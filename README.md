@@ -599,6 +599,7 @@ pnpm exec playwright install chromium
 | `pnpm test:e2e`     | Runs tests in a real browser (Playwright), including the files from dist             |
 | `pnpm test:e2e:ui`  | Opens the Playwright UI, where every step of a test can be inspected                 |
 | `pnpm typecheck`    | Checks types of the library, the tests and the playground                            |
+| `pnpm test:types`   | Checks type declarations from dist, as seen by users of the package                  |
 | `pnpm build`        | Builds the library                                                                   |
 
 Tests are divided into three layers which share the same mock API (`test/support/mock-api.ts`):

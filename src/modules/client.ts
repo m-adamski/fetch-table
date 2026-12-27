@@ -1,9 +1,9 @@
-import { ConfigSchema } from "../schema/config";
-import { ResponseSchema, responseSchema } from "../schema/response";
-import { Sort } from "../interfaces/sort";
-import { Pagination } from "../interfaces/pagination";
-import { Filter } from "../interfaces/filter";
-import EventDispatcher from "./event-dispatcher";
+import { ConfigSchema } from "../schema/config.js";
+import { ResponseSchema, responseSchema } from "../schema/response.js";
+import { Sort } from "../interfaces/sort.js";
+import { Pagination } from "../interfaces/pagination.js";
+import { Filter } from "../interfaces/filter.js";
+import EventDispatcher from "./event-dispatcher.js";
 
 export default class Client {
     private readonly _config: ConfigSchema;

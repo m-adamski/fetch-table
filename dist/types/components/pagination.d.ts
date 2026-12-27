@@ -1,7 +1,7 @@
-import Component from "./component";
-import { ConfigSchema } from "../schema/config";
-import EventDispatcher from "../modules/event-dispatcher";
-import Client from "../modules/client";
+import Component from "./component.js";
+import { ConfigSchema } from "../schema/config.js";
+import EventDispatcher from "../modules/event-dispatcher.js";
+import Client from "../modules/client.js";
 export default class PaginationComponent extends Component {
     private _elements;
     constructor(coreElement: HTMLElement, config: ConfigSchema, eventDispatcher: EventDispatcher, client: Client);

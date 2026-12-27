@@ -1,10 +1,10 @@
-import Component from "./component";
-import { ConfigSchema } from "../schema/config";
-import { ResponseSchema } from "../schema/response";
-import { Sort } from "../interfaces/sort";
-import { createElement } from "../utils/create-element";
-import EventDispatcher from "../modules/event-dispatcher";
-import Client from "../modules/client";
+import Component from "./component.js";
+import { ConfigSchema } from "../schema/config.js";
+import { ResponseSchema } from "../schema/response.js";
+import { Sort } from "../interfaces/sort.js";
+import { createElement } from "../utils/create-element.js";
+import EventDispatcher from "../modules/event-dispatcher.js";
+import Client from "../modules/client.js";
 
 export default class TableComponent extends Component {
     private readonly _sortableHeaders: Map<string, HTMLElement> = new Map();

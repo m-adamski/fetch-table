@@ -1,10 +1,10 @@
-import Component from "./component";
-import { ConfigSchema } from "../schema/config";
-import { Filter } from "../interfaces/filter";
-import { createElement } from "../utils/create-element";
-import { mountElement } from "../utils/mount-element";
-import EventDispatcher from "../modules/event-dispatcher";
-import Client from "../modules/client";
+import Component from "./component.js";
+import { ConfigSchema } from "../schema/config.js";
+import { Filter } from "../interfaces/filter.js";
+import { createElement } from "../utils/create-element.js";
+import { mountElement } from "../utils/mount-element.js";
+import EventDispatcher from "../modules/event-dispatcher.js";
+import Client from "../modules/client.js";
 
 export default class FilterComponent extends Component {
     constructor(coreElement: HTMLElement, config: ConfigSchema, eventDispatcher: EventDispatcher, client: Client) {

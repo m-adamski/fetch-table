@@ -2,7 +2,7 @@
     "compilerOptions": {
         "rootDir": "src",
         "target": "ES2020",
-        "module": "ES2020",
+        "module": "NodeNext",
         "lib": [
             "ES2020",
             "DOM"
@@ -15,7 +15,7 @@
         "declaration": true,
         "declarationDir": "dist/types",
         "sourceMap": false,
-        "moduleResolution": "bundler"
+        "moduleResolution": "NodeNext"
     },
     "include": [
         "src"

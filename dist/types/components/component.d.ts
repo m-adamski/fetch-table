@@ -1,7 +1,7 @@
-import { Component as ComponentInterface } from "../interfaces/component";
-import { ConfigSchema } from "../schema/config";
-import EventDispatcher from "../modules/event-dispatcher";
-import Client from "../modules/client";
+import { Component as ComponentInterface } from "../interfaces/component.js";
+import { ConfigSchema } from "../schema/config.js";
+import EventDispatcher from "../modules/event-dispatcher.js";
+import Client from "../modules/client.js";
 export default class Component implements ComponentInterface {
     protected readonly _config: ConfigSchema;
     protected readonly _coreElement: HTMLElement;
