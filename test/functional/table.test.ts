@@ -53,10 +53,25 @@ describe("Table", () => {
         expect(query("tbody td").className).toBe("px-3");
     });
 
+    it("should apply column classes separately to the header and to cells", async () => {
+        await mountTable({
+            customize: config => {
+                config.columns.id.className = "header";
+                config.columns.id.cellClassName = "cell";
+                config.elements!.table!.tableHead = { tableCell: { className: "default-header" } };
+                config.elements!.table!.tableBody = { tableCell: { className: "default-cell" } };
+            },
+        });
+
+        expect([ ...document.querySelectorAll("th") ].slice(0, 2).map(cell => cell.className)).toEqual([ "header", "default-header" ]);
+        expect([ ...document.querySelectorAll("tbody tr:first-child td") ].slice(0, 2).map(cell => cell.className)).toEqual([ "cell", "default-cell" ]);
+    });
+
     it("should prefer the cell class from the response", async () => {
         await mountTable({
             backend: respondWith("value", "font-bold"),
             customize: config => {
+                config.columns.id.cellClassName = "text-right";
                 config.elements!.table!.tableBody = { tableCell: { className: "px-3" } };
             },
         });

@@ -27,7 +27,7 @@ export function createTableConfig(ajaxMethod: "GET" | "POST", style: "standard" 
         ajaxHeaders: { "Content-Type": "application/json" },
         debug: true,
         columns: {
-            id: column("ID"),
+            id: { ...column("ID"), cellClassName: "px-3 py-3 font-mono text-gray-400" },
             firstName: column("First name"),
             lastName: column("Last name"),
             type: column("Account type"),

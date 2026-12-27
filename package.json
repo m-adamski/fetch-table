@@ -1,6 +1,6 @@
 {
     "name": "@m-adamski/fetch-table",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "type": "module",
     "main": "dist/table.bundle.cjs",
     "module": "dist/table.bundle.esm.js",

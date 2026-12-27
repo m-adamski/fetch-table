@@ -22,7 +22,11 @@ Instead of downloading the files directly from the repository, you can install t
 npm install @m-adamski/fetch-table
 ```
 
-You can also use UNPKG CDN servers by adding a JS file in your HTML document:
+```javascript
+import FetchTable from "@m-adamski/fetch-table";
+```
+
+You can also use the jsDelivr CDN by adding a JS file in your HTML document:
 
 ```html
 
@@ -88,7 +92,12 @@ const fetchTable = new FetchTable("#table", {
         }
     }
 });
+
+// Load the initial data
+fetchTable.refreshData();
 ```
+
+The table doesn't send any request on its own when it is created, so call `refreshData()` to load the initial data.
 
 As you can see, the configuration object contains several properties that can be used to customize the table - more
 details about them can be found in the documentation below.
@@ -109,7 +118,7 @@ configuration object for initializing the table.
         - Content-Type: application/json
         - X-Requested-With: XMLHttpRequest
         - X-Requested-By: fetch-table
-    - Additional headers to be sent with each request.
+    - Headers to be sent with each request. Provided headers replace the default ones, so repeat those you want to keep.
 
 - debug (boolean, optional)
     - Default: false
@@ -148,7 +157,11 @@ columns: {
     - Header text is shown in the table for this column.
 
 - className (string, optional)
-    - CSS classes are applied to body cells in this column.
+    - CSS classes of the header cell. They replace classes from `elements.table.tableHead.tableCell`.
+
+- cellClassName (string, optional)
+    - CSS classes of body cells in this column. They replace classes from `elements.table.tableBody.tableCell`.
+    - Classes of a single cell can be changed with `className` in the [response](#response-format), which takes precedence.
 
 - sortable (boolean, required)
     - Enables sorting by this column when supported by your data source.
@@ -246,7 +259,7 @@ All nested objects in elements accept:
 
 - pagination (object, optional)
     - container (object, optional)
-        - className, attributes
+        - className, querySelector, attributes
     - button (object, optional)
         - default (object, optional): Default button style
             - className, attributes
@@ -260,24 +273,24 @@ All nested objects in elements accept:
             - className, innerHTML, attributes
     - sizeSelector (object, optional)
         - container (object, optional)
-            - className, innerHTML, attributes
+            - className, innerHTML, querySelector, attributes
         - select (object, optional)
             - className, attributes
         - option (object, optional)
             - className, attributes
     - description (object, optional)
         - container (object, optional)
-            - className, attributes
+            - className, querySelector, attributes
 
 - search (object, optional)
     - container (object, optional)
-        - className, attributes
+        - className, querySelector, attributes
     - input (object, optional)
         - className, attributes
 
 - filter (object, optional)
     - container (object, optional): Wrapper for all filters.
-        - className, attributes
+        - className, querySelector, attributes
     - item (object, optional): Individual filter styling.
         - container (object, optional)
             - className, attributes
@@ -357,8 +370,8 @@ components: {
 
 - filter (object, optional)
     - active (boolean, required): Enable/disable the filter component.
-    - allLabel (string, optional): Custom label for the reset / all filter value.
-    - filters (object[], required): Array of filter definitions.
+    - allLabel (string, optional): Label of the reset / all filter value. It is empty when omitted.
+    - filters (object[], optional): Array of filter definitions.
         - columnName (string, required): Column key associated with this filter.
         - label (string, optional): Label displayed for the filter. If omitted, `columnName` is used.
         - type ("button" | "select", required): Filter input type.
@@ -384,12 +397,55 @@ elements: {
 }
 ```
 
-The sort can be also changed from the code:
+The sort can be also [changed from the code](#changing-the-state).
 
-```javascript
-fetchTable.client.sort = { columnName: "name", direction: "DESC" };
-fetchTable.refreshData();
+### Request format
+
+Every request contains the current state of the table. Parts which are not used are omitted.
+
+| Part       | Sent when                                                          |
+|------------|--------------------------------------------------------------------|
+| search     | A phrase has been entered in the search field                      |
+| pagination | The pagination component is active                                 |
+| sort       | Data is sorted by a column. The direction is `ASC` or `DESC`       |
+| filter     | At least one filter is selected. All filters should be met at once |
+
+**GET**
+
+The state is sent as query parameters. They are encoded in the URL, but presented here in a readable form:
+
+```text
+/ajax-data
+    ?search=john
+    &pagination[page]=1
+    &pagination[size]=20
+    &sort[column]=name
+    &sort[direction]=ASC
+    &filter[0]=status=active
+    &filter[1]=role=Admin
 ```
+
+- Each filter has the format `column=value`. The value may contain the `=` character, so split only at the first one.
+- After the search field is cleared, `search` is sent with an empty value.
+- Parameters are appended to the query string of `ajaxURL`, if there is any.
+
+**POST**
+
+The state is sent as JSON:
+
+```json
+{
+    "search": "john",
+    "pagination": { "page": 1, "size": 20 },
+    "sort": { "column": "name", "direction": "ASC" },
+    "filter": [
+        { "columnName": "status", "value": "active" },
+        { "columnName": "role", "value": "Admin" }
+    ]
+}
+```
+
+An empty object is sent when there is no state.
 
 ### Response format
 
@@ -414,7 +470,7 @@ The server is expected to respond with JSON in the following format:
 - data (required): Array of rows. Each row has to contain a cell for every configured column.
     - column (string, required): Column key.
     - value (string | number | null, required): Cell content. `null` is displayed as an empty cell.
-    - className (string, optional): Replaces the default CSS classes of the cell.
+    - className (string, optional): CSS classes of the cell. They replace classes from the configuration.
 
 ### Notes
 
@@ -426,8 +482,85 @@ The server is expected to respond with JSON in the following format:
 
 ## Customizing functionality
 
-As you may have noticed, when creating a new FetchTable instance, we create ``fetchTable`` constant. This is a variable
-that holds the table instance. You can access it later in your code using.
+As you may have noticed, when creating a new FetchTable instance, we create the `fetchTable` constant. It holds the table
+instance, which you can use later in your code.
+
+### Events
+
+Use the `on()` method to register a listener:
+
+```javascript
+fetchTable.on("data-fetch", (data) => {
+    console.log(`Received ${ data.totalRecords } records`);
+});
+```
+
+**Requests**
+
+| Event               | Data                                   | Dispatched                                       |
+|---------------------|----------------------------------------|--------------------------------------------------|
+| `before-data-fetch` | [Request][request]                     | Before the request is sent                       |
+| `data-fetch`        | [Response data](#response-format)      | After a valid response is received               |
+| `data-fetch-error`  | `{ error }`                            | When data could not be loaded or displayed       |
+| `after-data-fetch`  | -                                      | After `data-fetch` or `data-fetch-error`         |
+
+- Errors include network problems, HTTP error statuses and responses in an invalid format. In these cases the table keeps
+  displaying the previous data, so use `data-fetch-error` to inform the user.
+- A missing cell of a configured column is reported in the same way, but the previous data is already removed then.
+- A new request aborts the pending one. For the aborted request only `before-data-fetch` is dispatched.
+
+**User actions**
+
+| Event                    | Data                              | Dispatched when                                        |
+|--------------------------|-----------------------------------|--------------------------------------------------------|
+| `search-change`          | `string`                          | The user stops typing in the search field              |
+| `sort-change`            | `{ columnName, direction }`       | Data is sorted by a column                             |
+| `filter-value-change`    | `{ columnName, value }` or `null` | A filter changes, `null` means that a filter was reset |
+| `pagination-change`      | `{ page, pageSize }`              | The page changes                                       |
+| `pagination-size-change` | `{ page, pageSize }`              | The page size changes                                  |
+
+These events are dispatched before the state in `fetchTable.client` is updated and before the request is sent. They are
+not dispatched when the state is changed from the code.
+
+**e.g., additional request header**
+
+```javascript
+fetchTable.on("before-data-fetch", (request) => {
+    request.headers.set("X-CSRF-Token", token);
+});
+```
+
+**e.g., loading indicator and error message**
+
+```javascript
+fetchTable.on("before-data-fetch", () => {
+    spinner.hidden = false;
+    errorMessage.hidden = true;
+});
+
+fetchTable.on("data-fetch-error", () => errorMessage.hidden = false);
+fetchTable.on("after-data-fetch", () => spinner.hidden = true);
+```
+
+[request]: https://developer.mozilla.org/en-US/docs/Web/API/Request
+
+### Changing the state
+
+The state of the table is available in `fetchTable.client`. Call `refreshData()` to apply the changes:
+
+```javascript
+fetchTable.client.searchQuery = "john";
+fetchTable.client.sort = { columnName: "name", direction: "DESC" };
+fetchTable.client.addFilter({ columnName: "status", value: "active" }, true); // true replaces the existing filter
+fetchTable.client.removeFilter("role");
+fetchTable.client.pagination = { page: 1, pageSize: 20 };
+
+fetchTable.refreshData();
+```
+
+- Changing `searchQuery` returns to the first page. After changing filters set the first page in `pagination`.
+- Headers of the table reflect the changed sort, but built-in search and filter fields do not reflect changes made from
+  the code.
 
 **e.g., custom search input**
 
