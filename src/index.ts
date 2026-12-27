@@ -1,6 +1,5 @@
 import { configSchema, ConfigInputSchema, ConfigSchema } from "./schema/config";
-import { createElement } from "./utils/create-element";
-import { selectElement } from "./utils/select-element";
+import { mountElement } from "./utils/mount-element";
 import EventDispatcher from "./modules/event-dispatcher";
 import Client from "./modules/client";
 import TableComponent from "./components/table";
@@ -36,47 +35,11 @@ export default class FetchTable {
         // Clear the core element
         this._coreElement.innerHTML = "";
 
-        // Search for an existing header container element or create a new one
-        let headerContainerElement = selectElement(
-            this._config.elements?.container?.header?.querySelector
-        );
-
-        if (headerContainerElement === null) {
-            headerContainerElement = createElement("div", {
-                className: this._config.elements?.container?.header?.className,
-                attributes: this._config.elements?.container?.header?.attributes,
-            });
-
-            this._coreElement.appendChild(headerContainerElement);
-        }
-
-        // Search for an existing container element or create a new one
-        let containerElement = selectElement(
-            this._config.elements?.container?.container?.querySelector
-        );
-
-        if (containerElement === null) {
-            containerElement = createElement("div", {
-                className: this._config.elements?.container?.container?.className,
-                attributes: this._config.elements?.container?.container?.attributes,
-            });
-
-            this._coreElement.appendChild(containerElement);
-        }
-
-        // Search for an existing footer container element or create a new one
-        let footerContainerElement = selectElement(
-            this._config.elements?.container?.footer?.querySelector
-        );
-
-        if (footerContainerElement === null) {
-            footerContainerElement = createElement("div", {
-                className: this._config.elements?.container?.footer?.className,
-                attributes: this._config.elements?.container?.footer?.attributes,
-            });
-
-            this._coreElement.appendChild(footerContainerElement);
-        }
+        // Use existing container elements or create new ones
+        const containerConfig = this._config.elements?.container;
+        const headerContainerElement = mountElement(this._coreElement, "div", containerConfig?.header);
+        const containerElement = mountElement(this._coreElement, "div", containerConfig?.container);
+        const footerContainerElement = mountElement(this._coreElement, "div", containerConfig?.footer);
 
         // Define modules
         this._eventDispatcher = new EventDispatcher();

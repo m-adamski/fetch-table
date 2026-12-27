@@ -7,7 +7,7 @@ import EventDispatcher from "../modules/event-dispatcher";
 import Client from "../modules/client";
 
 export default class TableComponent extends Component {
-    private _sort: Sort | null = null;
+    private readonly _sortableHeaders: Map<string, HTMLElement> = new Map();
     private _elements: { table: HTMLElement | null, head: HTMLElement | null, body: HTMLElement | null } = {
         table: null,
         head: null,
@@ -19,6 +19,7 @@ export default class TableComponent extends Component {
 
         // Register event handlers
         this._eventDispatcher.register("data-fetch", (data) => this.render(data));
+        this._eventDispatcher.register("before-data-fetch", () => this.updateSortIndicators());
 
         this.init();
     }
@@ -64,26 +65,19 @@ export default class TableComponent extends Component {
             });
 
             if (column.sortable) {
-                columnElement.addEventListener("click", () => {
-                    if (!this._isLoading) {
-                        if (this._config.debug) console.info(`[Table Component] Sort by the column: ${ name }`);
+                this._sortableHeaders.set(name, columnElement);
 
-                        // Update sort object, dispatch event and refresh data
-                        if (this._sort === null) {
-                            this._sort = { columnName: name, direction: "ASC" };
-                        } else {
-                            if (this._sort.columnName === name) {
-                                this._sort.direction = this._sort.direction === "ASC" ? "DESC" : "ASC";
-                            } else {
-                                this._sort = { columnName: name, direction: "ASC" };
-                            }
-                        }
-
-                        this._eventDispatcher.dispatch("sort-change", this._sort);
-                        this._client.sort = this._sort;
-                        this._client.refresh();
+                // Allow sorting with the keyboard
+                columnElement.tabIndex = 0;
+                columnElement.addEventListener("keydown", (event) => {
+                    if (event.target === columnElement && !event.repeat && (event.key === "Enter" || event.key === " ")) {
+                        // Prevent the page from scrolling with the space key
+                        event.preventDefault();
+                        this.sortBy(name);
                     }
                 });
+
+                columnElement.addEventListener("click", () => this.sortBy(name));
             }
 
             columnRowElement.appendChild(columnElement);
@@ -94,6 +88,46 @@ export default class TableComponent extends Component {
         this._elements.table.appendChild(this._elements.body);
 
         this._coreElement.appendChild(this._elements.table);
+
+        this.updateSortIndicators();
+    }
+
+    /**
+     * Sorts data by the specified column. Sorting by the same column again reverses the direction.
+     *
+     * @param columnName
+     * @private
+     */
+    private sortBy(columnName: string): void {
+        if (this._isLoading) return;
+
+        if (this._config.debug) console.info(`[Table Component] Sort by the column: ${ columnName }`);
+
+        // Create the sort object, dispatch event and refresh data
+        const currentSort = this._client.sort;
+        const sort: Sort = {
+            columnName: columnName,
+            direction: currentSort?.columnName === columnName && currentSort.direction === "ASC" ? "DESC" : "ASC"
+        };
+
+        this._eventDispatcher.dispatch("sort-change", sort);
+        this._client.sort = sort;
+        this._client.refresh();
+    }
+
+    /**
+     * Marks the sorted column with the "aria-sort" attribute, which can be also used for styling.
+     *
+     * @private
+     */
+    private updateSortIndicators(): void {
+        const sort = this._client.sort;
+
+        this._sortableHeaders.forEach((element, columnName) => {
+            const direction = sort?.direction === "DESC" ? "descending" : "ascending";
+
+            element.setAttribute("aria-sort", sort?.columnName === columnName ? direction : "none");
+        });
     }
 
     /**

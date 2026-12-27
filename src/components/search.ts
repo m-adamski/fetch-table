@@ -1,7 +1,7 @@
 import Component from "./component";
 import { ConfigSchema } from "../schema/config";
 import { createElement } from "../utils/create-element";
-import { selectElement } from "../utils/select-element";
+import { mountElement } from "../utils/mount-element";
 import EventDispatcher from "../modules/event-dispatcher";
 import Client from "../modules/client";
 
@@ -15,18 +15,7 @@ export default class SearchComponent extends Component {
     private init(): void {
         if (this._config.debug) console.info("[Search Component] Initializing..");
 
-        let containerElement = selectElement(
-            this._config.elements?.search?.container?.querySelector
-        )
-
-        if (containerElement === null) {
-            containerElement = createElement("div", {
-                className: this._config.elements?.search?.container?.className,
-                attributes: this._config.elements?.search?.container?.attributes,
-            });
-
-            this._coreElement.appendChild(containerElement);
-        }
+        const containerElement = mountElement(this._coreElement, "div", this._config.elements?.search?.container);
 
         const inputElement = createElement("input", {
             type: "text",

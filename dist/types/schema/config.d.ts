@@ -21,18 +21,18 @@ export declare const configSchema: z.ZodMiniObject<{
     elements: z.ZodMiniOptional<z.ZodMiniObject<{
         container: z.ZodMiniOptional<z.ZodMiniObject<{
             container: z.ZodMiniOptional<z.ZodMiniObject<{
-                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 querySelector: z.ZodMiniOptional<z.ZodMiniString<string>>;
+                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 attributes: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
             }, z.core.$strip>>;
             header: z.ZodMiniOptional<z.ZodMiniObject<{
-                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 querySelector: z.ZodMiniOptional<z.ZodMiniString<string>>;
+                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 attributes: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
             }, z.core.$strip>>;
             footer: z.ZodMiniOptional<z.ZodMiniObject<{
-                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 querySelector: z.ZodMiniOptional<z.ZodMiniString<string>>;
+                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 attributes: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
             }, z.core.$strip>>;
         }, z.core.$strip>>;
@@ -70,15 +70,15 @@ export declare const configSchema: z.ZodMiniObject<{
                 }, z.core.$strip>>;
             }, z.core.$strip>>;
             placeholder: z.ZodMiniOptional<z.ZodMiniObject<{
-                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 innerHTML: z.ZodMiniOptional<z.ZodMiniString<string>>;
+                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 attributes: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
             }, z.core.$strip>>;
         }, z.core.$strip>>;
         pagination: z.ZodMiniOptional<z.ZodMiniObject<{
             container: z.ZodMiniOptional<z.ZodMiniObject<{
-                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 querySelector: z.ZodMiniOptional<z.ZodMiniString<string>>;
+                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 attributes: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
             }, z.core.$strip>>;
             button: z.ZodMiniOptional<z.ZodMiniObject<{
@@ -91,26 +91,26 @@ export declare const configSchema: z.ZodMiniObject<{
                     attributes: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
                 }, z.core.$strip>>;
                 ellipsis: z.ZodMiniOptional<z.ZodMiniObject<{
-                    className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                     innerHTML: z.ZodMiniOptional<z.ZodMiniString<string>>;
+                    className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                     attributes: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
                 }, z.core.$strip>>;
                 previous: z.ZodMiniOptional<z.ZodMiniObject<{
-                    className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                     innerHTML: z.ZodMiniOptional<z.ZodMiniString<string>>;
+                    className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                     attributes: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
                 }, z.core.$strip>>;
                 next: z.ZodMiniOptional<z.ZodMiniObject<{
-                    className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                     innerHTML: z.ZodMiniOptional<z.ZodMiniString<string>>;
+                    className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                     attributes: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
                 }, z.core.$strip>>;
             }, z.core.$strip>>;
             sizeSelector: z.ZodMiniOptional<z.ZodMiniObject<{
                 container: z.ZodMiniOptional<z.ZodMiniObject<{
-                    className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                     innerHTML: z.ZodMiniOptional<z.ZodMiniString<string>>;
                     querySelector: z.ZodMiniOptional<z.ZodMiniString<string>>;
+                    className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                     attributes: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
                 }, z.core.$strip>>;
                 select: z.ZodMiniOptional<z.ZodMiniObject<{
@@ -124,16 +124,16 @@ export declare const configSchema: z.ZodMiniObject<{
             }, z.core.$strip>>;
             description: z.ZodMiniOptional<z.ZodMiniObject<{
                 container: z.ZodMiniOptional<z.ZodMiniObject<{
-                    className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                     querySelector: z.ZodMiniOptional<z.ZodMiniString<string>>;
+                    className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                     attributes: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
                 }, z.core.$strip>>;
             }, z.core.$strip>>;
         }, z.core.$strip>>;
         search: z.ZodMiniOptional<z.ZodMiniObject<{
             container: z.ZodMiniOptional<z.ZodMiniObject<{
-                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 querySelector: z.ZodMiniOptional<z.ZodMiniString<string>>;
+                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 attributes: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
             }, z.core.$strip>>;
             input: z.ZodMiniOptional<z.ZodMiniObject<{
@@ -143,8 +143,8 @@ export declare const configSchema: z.ZodMiniObject<{
         }, z.core.$strip>>;
         filter: z.ZodMiniOptional<z.ZodMiniObject<{
             container: z.ZodMiniOptional<z.ZodMiniObject<{
-                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 querySelector: z.ZodMiniOptional<z.ZodMiniString<string>>;
+                className: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 attributes: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
             }, z.core.$strip>>;
             item: z.ZodMiniOptional<z.ZodMiniObject<{

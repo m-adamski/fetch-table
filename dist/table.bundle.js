@@ -1034,6 +1034,24 @@
 	});
 
 // src/schema/config.ts
+	var elementShape = {
+		"className": optional(string()),
+		"attributes": optional(record(string(), string()))
+	};
+	var elementSchema = optional(object(elementShape));
+	var contentSchema = optional(object({
+		...elementShape,
+		"innerHTML": optional(string())
+	}));
+	var containerSchema = optional(object({
+		...elementShape,
+		"querySelector": optional(string())
+	}));
+	var contentContainerSchema = optional(object({
+		...elementShape,
+		"innerHTML": optional(string()),
+		"querySelector": optional(string())
+	}));
 	var configSchema = object({
 		"ajaxURL": string(),
 		"ajaxMethod": _enum(["GET", "POST"]),
@@ -1046,164 +1064,58 @@
 		"columns": record(string(), columnSchema),
 		"elements": optional(object({
 			"container": optional(object({
-				"container": optional(object({
-					"className": optional(string()),
-					"querySelector": optional(string()),
-					"attributes": optional(record(string(), string()))
-				})),
-				"header": optional(object({
-					"className": optional(string()),
-					"querySelector": optional(string()),
-					"attributes": optional(record(string(), string()))
-				})),
-				"footer": optional(object({
-					"className": optional(string()),
-					"querySelector": optional(string()),
-					"attributes": optional(record(string(), string()))
-				}))
+				"container": containerSchema,
+				"header": containerSchema,
+				"footer": containerSchema
 			})),
 			"table": optional(object({
-				"table": optional(object({
-					"className": optional(string()),
-					"attributes": optional(record(string(), string()))
-				})),
+				"table": elementSchema,
 				"tableHead": optional(object({
-					"tableHead": optional(object({
-						"className": optional(string()),
-						"attributes": optional(record(string(), string()))
-					})),
-					"tableRow": optional(object({
-						"className": optional(string()),
-						"attributes": optional(record(string(), string()))
-					})),
-					"tableCell": optional(object({
-						"className": optional(string()),
-						"attributes": optional(record(string(), string()))
-					}))
+					"tableHead": elementSchema,
+					"tableRow": elementSchema,
+					"tableCell": elementSchema
 				})),
 				"tableBody": optional(object({
-					"tableBody": optional(object({
-						"className": optional(string()),
-						"attributes": optional(record(string(), string()))
-					})),
-					"tableRow": optional(object({
-						"className": optional(string()),
-						"attributes": optional(record(string(), string()))
-					})),
-					"tableCell": optional(object({
-						"className": optional(string()),
-						"attributes": optional(record(string(), string()))
-					}))
+					"tableBody": elementSchema,
+					"tableRow": elementSchema,
+					"tableCell": elementSchema
 				})),
-				"placeholder": optional(object({
-					"className": optional(string()),
-					"innerHTML": optional(string()),
-					"attributes": optional(record(string(), string()))
-				}))
+				"placeholder": contentSchema
 			})),
 			"pagination": optional(object({
-				"container": optional(object({
-					"className": optional(string()),
-					"querySelector": optional(string()),
-					"attributes": optional(record(string(), string()))
-				})),
+				"container": containerSchema,
 				"button": optional(object({
-					"default": optional(object({
-						"className": optional(string()),
-						"attributes": optional(record(string(), string()))
-					})),
-					"active": optional(object({
-						"className": optional(string()),
-						"attributes": optional(record(string(), string()))
-					})),
-					"ellipsis": optional(object({
-						"className": optional(string()),
-						"innerHTML": optional(string()),
-						"attributes": optional(record(string(), string()))
-					})),
-					"previous": optional(object({
-						"className": optional(string()),
-						"innerHTML": optional(string()),
-						"attributes": optional(record(string(), string()))
-					})),
-					"next": optional(object({
-						"className": optional(string()),
-						"innerHTML": optional(string()),
-						"attributes": optional(record(string(), string()))
-					}))
+					"default": elementSchema,
+					"active": elementSchema,
+					"ellipsis": contentSchema,
+					"previous": contentSchema,
+					"next": contentSchema
 				})),
 				"sizeSelector": optional(object({
-					"container": optional(object({
-						"className": optional(string()),
-						"innerHTML": optional(string()),
-						"querySelector": optional(string()),
-						"attributes": optional(record(string(), string()))
-					})),
-					"select": optional(object({
-						"className": optional(string()),
-						"attributes": optional(record(string(), string()))
-					})),
-					"option": optional(object({
-						"className": optional(string()),
-						"attributes": optional(record(string(), string()))
-					}))
+					"container": contentContainerSchema,
+					"select": elementSchema,
+					"option": elementSchema
 				})),
-				"description": optional(object({ "container": optional(object({
-					"className": optional(string()),
-					"querySelector": optional(string()),
-					"attributes": optional(record(string(), string()))
-				})) }))
+				"description": optional(object({ "container": containerSchema }))
 			})),
 			"search": optional(object({
-				"container": optional(object({
-					"className": optional(string()),
-					"querySelector": optional(string()),
-					"attributes": optional(record(string(), string()))
-				})),
-				"input": optional(object({
-					"className": optional(string()),
-					"attributes": optional(record(string(), string()))
-				}))
+				"container": containerSchema,
+				"input": elementSchema
 			})),
 			"filter": optional(object({
-				"container": optional(object({
-					"className": optional(string()),
-					"querySelector": optional(string()),
-					"attributes": optional(record(string(), string()))
-				})),
+				"container": containerSchema,
 				"item": optional(object({
-					"container": optional(object({
-						"className": optional(string()),
-						"attributes": optional(record(string(), string()))
-					})),
-					"label": optional(object({
-						"className": optional(string()),
-						"attributes": optional(record(string(), string()))
-					})),
+					"container": elementSchema,
+					"label": elementSchema,
 					"select": optional(object({
-						"select": optional(object({
-							"className": optional(string()),
-							"attributes": optional(record(string(), string()))
-						})),
-						"option": optional(object({
-							"className": optional(string()),
-							"attributes": optional(record(string(), string()))
-						}))
+						"select": elementSchema,
+						"option": elementSchema
 					})),
 					"button": optional(object({
-						"container": optional(object({
-							"className": optional(string()),
-							"attributes": optional(record(string(), string()))
-						})),
+						"container": elementSchema,
 						"button": optional(object({
-							"default": optional(object({
-								"className": optional(string()),
-								"attributes": optional(record(string(), string()))
-							})),
-							"active": optional(object({
-								"className": optional(string()),
-								"attributes": optional(record(string(), string()))
-							}))
+							"default": elementSchema,
+							"active": elementSchema
 						}))
 					}))
 				}))
@@ -1252,6 +1164,19 @@
 	function selectElement(querySelector) {
 		if (querySelector !== null && querySelector !== void 0 && querySelector !== "") return document.querySelector(querySelector);
 		return null;
+	}
+
+// src/utils/mount-element.ts
+	function mountElement(parent, tagName, options = {}, properties = {}) {
+		const existingElement = selectElement(options.querySelector);
+		if (existingElement !== null) return existingElement;
+		const element = createElement(tagName, {
+			className: options.className,
+			attributes: options.attributes,
+			...properties
+		});
+		parent.appendChild(element);
+		return element;
 	}
 
 // src/modules/event-dispatcher.ts
@@ -1429,13 +1354,14 @@
 	var TableComponent = class extends Component {
 		constructor(coreElement, config, eventDispatcher, client) {
 			super(coreElement, config, eventDispatcher, client);
-			this._sort = null;
+			this._sortableHeaders = /* @__PURE__ */ new Map();
 			this._elements = {
 				table: null,
 				head: null,
 				body: null
 			};
 			this._eventDispatcher.register("data-fetch", (data) => this.render(data));
+			this._eventDispatcher.register("before-data-fetch", () => this.updateSortIndicators());
 			this.init();
 		}
 		init() {
@@ -1464,29 +1390,43 @@
 					attributes: this._config.elements?.table?.tableHead?.tableCell?.attributes,
 					innerHTML: column.label
 				});
-				if (column.sortable) columnElement.addEventListener("click", () => {
-					if (!this._isLoading) {
-						if (this._config.debug) console.info(`[Table Component] Sort by the column: ${name}`);
-						if (this._sort === null) this._sort = {
-							columnName: name,
-							direction: "ASC"
-						};
-						else if (this._sort.columnName === name) this._sort.direction = this._sort.direction === "ASC" ? "DESC" : "ASC";
-						else this._sort = {
-							columnName: name,
-							direction: "ASC"
-						};
-						this._eventDispatcher.dispatch("sort-change", this._sort);
-						this._client.sort = this._sort;
-						this._client.refresh();
-					}
-				});
+				if (column.sortable) {
+					this._sortableHeaders.set(name, columnElement);
+					columnElement.tabIndex = 0;
+					columnElement.addEventListener("keydown", (event) => {
+						if (event.target === columnElement && !event.repeat && (event.key === "Enter" || event.key === " ")) {
+							event.preventDefault();
+							this.sortBy(name);
+						}
+					});
+					columnElement.addEventListener("click", () => this.sortBy(name));
+				}
 				columnRowElement.appendChild(columnElement);
 			}
 			this._elements.head.appendChild(columnRowElement);
 			this._elements.table.appendChild(this._elements.head);
 			this._elements.table.appendChild(this._elements.body);
 			this._coreElement.appendChild(this._elements.table);
+			this.updateSortIndicators();
+		}
+		sortBy(columnName) {
+			if (this._isLoading) return;
+			if (this._config.debug) console.info(`[Table Component] Sort by the column: ${columnName}`);
+			const currentSort = this._client.sort;
+			const sort = {
+				columnName,
+				direction: currentSort?.columnName === columnName && currentSort.direction === "ASC" ? "DESC" : "ASC"
+			};
+			this._eventDispatcher.dispatch("sort-change", sort);
+			this._client.sort = sort;
+			this._client.refresh();
+		}
+		updateSortIndicators() {
+			const sort = this._client.sort;
+			this._sortableHeaders.forEach((element, columnName) => {
+				const direction = sort?.direction === "DESC" ? "descending" : "ascending";
+				element.setAttribute("aria-sort", sort?.columnName === columnName ? direction : "none");
+			});
 		}
 		render(data) {
 			if (this._config.debug) console.info("[Table Component] Rendering data..");
@@ -1546,31 +1486,10 @@
 		}
 		init() {
 			if (this._config.debug) console.info("[Pagination Component] Initializing..");
-			this._elements.container = selectElement(this._config.elements?.pagination?.container?.querySelector);
-			if (this._elements.container === null) {
-				this._elements.container = createElement("nav", {
-					className: this._config.elements?.pagination?.container?.className,
-					attributes: this._config.elements?.pagination?.container?.attributes,
-					ariaLabel: "Pagination"
-				});
-				this._coreElement.appendChild(this._elements.container);
-			}
-			this._elements.descriptionContainer = selectElement(this._config.elements?.pagination?.description?.container?.querySelector);
-			if (this._elements.descriptionContainer === null) {
-				this._elements.descriptionContainer = createElement("div", {
-					className: this._config.elements?.pagination?.description?.container?.className,
-					attributes: this._config.elements?.pagination?.description?.container?.attributes
-				});
-				this._coreElement.appendChild(this._elements.descriptionContainer);
-			}
-			this._elements.sizeContainer = selectElement(this._config.elements?.pagination?.sizeSelector?.container?.querySelector);
-			if (this._elements.sizeContainer === null) {
-				this._elements.sizeContainer = createElement("div", {
-					className: this._config.elements?.pagination?.sizeSelector?.container?.className,
-					attributes: this._config.elements?.pagination?.sizeSelector?.container?.attributes
-				});
-				this._coreElement.appendChild(this._elements.sizeContainer);
-			}
+			const paginationConfig = this._config.elements?.pagination;
+			this._elements.container = mountElement(this._coreElement, "nav", paginationConfig?.container, { ariaLabel: "Pagination" });
+			this._elements.descriptionContainer = mountElement(this._coreElement, "div", paginationConfig?.description?.container);
+			this._elements.sizeContainer = mountElement(this._coreElement, "div", paginationConfig?.sizeSelector?.container);
 			const sizeSelectElement = createElement("select", {
 				name: "ft-size-selector",
 				className: this._config.elements?.pagination?.sizeSelector?.select?.className,
@@ -1735,14 +1654,7 @@
 		}
 		init() {
 			if (this._config.debug) console.info("[Search Component] Initializing..");
-			let containerElement = selectElement(this._config.elements?.search?.container?.querySelector);
-			if (containerElement === null) {
-				containerElement = createElement("div", {
-					className: this._config.elements?.search?.container?.className,
-					attributes: this._config.elements?.search?.container?.attributes
-				});
-				this._coreElement.appendChild(containerElement);
-			}
+			const containerElement = mountElement(this._coreElement, "div", this._config.elements?.search?.container);
 			const inputElement = createElement("input", {
 				type: "text",
 				className: this._config.elements?.search?.input?.className,
@@ -1771,14 +1683,7 @@
 		}
 		init() {
 			if (this._config.debug) console.info("[Filter Component] Initializing..");
-			let containerElement = selectElement(this._config.elements?.filter?.container?.querySelector);
-			if (containerElement === null) {
-				containerElement = createElement("div", {
-					className: this._config.elements?.filter?.container?.className,
-					attributes: this._config.elements?.filter?.container?.attributes
-				});
-				this._coreElement.appendChild(containerElement);
-			}
+			const containerElement = mountElement(this._coreElement, "div", this._config.elements?.filter?.container);
 			if (this._config.components.filter?.filters !== void 0) this._config.components.filter?.filters.forEach((filter) => {
 				const isFilterable = (columnName) => {
 					for (const [name, column] of Object.entries(this._config.columns)) if (name === columnName) return column.filterable;
@@ -1895,30 +1800,10 @@
 			this._coreElement = document.querySelector(elementSelector);
 			if (!this._coreElement) throw new Error("Container element couldn't be found.");
 			this._coreElement.innerHTML = "";
-			let headerContainerElement = selectElement(this._config.elements?.container?.header?.querySelector);
-			if (headerContainerElement === null) {
-				headerContainerElement = createElement("div", {
-					className: this._config.elements?.container?.header?.className,
-					attributes: this._config.elements?.container?.header?.attributes
-				});
-				this._coreElement.appendChild(headerContainerElement);
-			}
-			let containerElement = selectElement(this._config.elements?.container?.container?.querySelector);
-			if (containerElement === null) {
-				containerElement = createElement("div", {
-					className: this._config.elements?.container?.container?.className,
-					attributes: this._config.elements?.container?.container?.attributes
-				});
-				this._coreElement.appendChild(containerElement);
-			}
-			let footerContainerElement = selectElement(this._config.elements?.container?.footer?.querySelector);
-			if (footerContainerElement === null) {
-				footerContainerElement = createElement("div", {
-					className: this._config.elements?.container?.footer?.className,
-					attributes: this._config.elements?.container?.footer?.attributes
-				});
-				this._coreElement.appendChild(footerContainerElement);
-			}
+			const containerConfig = this._config.elements?.container;
+			const headerContainerElement = mountElement(this._coreElement, "div", containerConfig?.header);
+			const containerElement = mountElement(this._coreElement, "div", containerConfig?.container);
+			const footerContainerElement = mountElement(this._coreElement, "div", containerConfig?.footer);
 			this._eventDispatcher = new EventDispatcher();
 			this._client = new Client(this._config, this._eventDispatcher);
 			this._components.table = new TableComponent(containerElement, this._config, this._eventDispatcher, this._client);

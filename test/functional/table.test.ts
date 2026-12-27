@@ -101,6 +101,71 @@ describe("Table", () => {
             expect(sort()).toEqual([ "firstName", "ASC" ]);
         });
 
+        it("should mark the sorted column", async () => {
+            const { table } = await mountTable();
+            const indicators = () => [ ...document.querySelectorAll("th") ].map(header => header.getAttribute("aria-sort"));
+
+            expect(indicators()).toEqual([ "none", "none", "none", "none", null ]);
+
+            await click("th", "ID");
+            expect(indicators()).toEqual([ "ascending", "none", "none", "none", null ]);
+
+            await click("th", "ID");
+            expect(indicators()).toEqual([ "descending", "none", "none", "none", null ]);
+
+            await click("th", "First name");
+            expect(indicators()).toEqual([ "none", "ascending", "none", "none", null ]);
+
+            table.client.sort = null;
+            table.refreshData();
+            expect(indicators()).toEqual([ "none", "none", "none", "none", null ]);
+        });
+
+        it("should continue from the sort set by the client", async () => {
+            const { table, lastParams } = await mountTable();
+
+            table.client.sort = { columnName: "id", direction: "ASC" };
+            table.refreshData();
+            await settle();
+            expect(query("th").getAttribute("aria-sort")).toBe("ascending");
+
+            await click("th", "ID");
+            expect(lastParams().get("sort[direction]")).toBe("DESC");
+        });
+
+        it.each([ "Enter", " " ])("should sort with the \"%s\" key", async (key) => {
+            const { requests, lastParams } = await mountTable();
+            const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+
+            query("th").dispatchEvent(event);
+            await settle();
+
+            expect(event.defaultPrevented).toBe(true);
+            expect(requests).toHaveLength(2);
+            expect(lastParams().get("sort[column]")).toBe("id");
+        });
+
+        it("should ignore other keys, repeated keys and keys pressed inside of the label", async () => {
+            const { requests } = await mountTable({
+                customize: ({ columns }) => {
+                    columns.id.label = `<a href="#">ID</a>`;
+                },
+            });
+
+            query("th").dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+            query("th").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", repeat: true }));
+            query("th a").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+            await settle();
+
+            expect(requests).toHaveLength(1);
+        });
+
+        it("should allow focusing only sortable columns", async () => {
+            await mountTable();
+
+            expect([ ...document.querySelectorAll("th") ].map(header => header.tabIndex)).toEqual([ 0, 0, 0, 0, -1 ]);
+        });
+
         it("should ignore columns which are not sortable", async () => {
             const { requests } = await mountTable();
 

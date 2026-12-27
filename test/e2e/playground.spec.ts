@@ -25,6 +25,21 @@ for (const method of ["GET", "POST"]) {
             await expect(firstCell(page)).toHaveText("95");
         });
 
+        test("sorts data with the keyboard", async ({ page }) => {
+            const header = page.getByRole("columnheader", { name: "ID" });
+
+            // The header has to stay focused after the data is refreshed
+            await header.focus();
+            await page.keyboard.press("Enter");
+            await expect(header).toHaveAttribute("aria-sort", "ascending");
+            await expect(page.locator("#log [data-event=after-data-fetch]")).toHaveCount(2);
+
+            await page.keyboard.press("Space");
+            await expect(header).toHaveAttribute("aria-sort", "descending");
+            await expect(firstCell(page)).toHaveText("95");
+            await expect(header).toBeFocused();
+        });
+
         test("navigates between pages", async ({ page }) => {
             await pageButton(page, "Next page").click();
             await expect(firstCell(page)).toHaveText("11");

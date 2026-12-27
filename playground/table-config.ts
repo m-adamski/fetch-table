@@ -5,6 +5,13 @@ const DEFAULT_BUTTON = `${ BUTTON } text-gray-900 hover:bg-gray-100`;
 const ACTIVE_BUTTON = `${ BUTTON } bg-indigo-600 text-white`;
 const FIELD = "rounded-md bg-white px-3 py-1.5 outline-1 -outline-offset-1 outline-gray-300";
 
+const HEADER = [
+    "px-3 py-3 text-left font-semibold",
+    "aria-[sort]:cursor-pointer aria-[sort]:hover:text-indigo-600",
+    "aria-[sort=ascending]:after:ml-1 aria-[sort=ascending]:after:content-['↑']",
+    "aria-[sort=descending]:after:ml-1 aria-[sort=descending]:after:content-['↓']",
+].join(" ");
+
 const column = (label: string): ConfigSchema["columns"][string] => ({
     type: "text",
     label,
@@ -35,7 +42,7 @@ export function createTableConfig(ajaxMethod: "GET" | "POST", style: "standard" 
             },
             table: {
                 table: { className: "min-w-full divide-y divide-gray-300" },
-                tableHead: { tableCell: { className: "cursor-pointer px-3 py-3 text-left font-semibold" } },
+                tableHead: { tableCell: { className: HEADER } },
                 tableBody: {
                     tableBody: { className: "divide-y divide-gray-200" },
                     tableCell: { className: "px-3 py-3 text-gray-600" },
