@@ -364,6 +364,33 @@ components: {
         - type ("button" | "select", required): Filter input type.
         - values ((string | null)[], required): Array of filter values. If `null` is not present, it will automatically be prepended to represent the unfiltered state.
 
+### Sorting
+
+Columns with `sortable: true` can be sorted by clicking the header or by focusing it and pressing Enter or Space. Sorting
+by the same column again reverses the direction.
+
+Headers of sortable columns have the `aria-sort` attribute with the value `none`, `ascending` or `descending`, so the
+direction can be presented using only CSS classes:
+
+```text
+elements: {
+    table: {
+        tableHead: {
+            tableCell: {
+                className: "aria-[sort]:cursor-pointer aria-[sort=ascending]:after:content-['↑'] aria-[sort=descending]:after:content-['↓']"
+            }
+        }
+    }
+}
+```
+
+The sort can be also changed from the code:
+
+```javascript
+fetchTable.client.sort = { columnName: "name", direction: "DESC" };
+fetchTable.refreshData();
+```
+
 ### Response format
 
 The server is expected to respond with JSON in the following format:

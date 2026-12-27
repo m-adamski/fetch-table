@@ -1349,13 +1349,14 @@ var Component = class {
 var TableComponent = class extends Component {
 	constructor(coreElement, config, eventDispatcher, client) {
 		super(coreElement, config, eventDispatcher, client);
-		this._sort = null;
+		this._sortableHeaders = /* @__PURE__ */ new Map();
 		this._elements = {
 			table: null,
 			head: null,
 			body: null
 		};
 		this._eventDispatcher.register("data-fetch", (data) => this.render(data));
+		this._eventDispatcher.register("before-data-fetch", () => this.updateSortIndicators());
 		this.init();
 	}
 	init() {
@@ -1384,29 +1385,43 @@ var TableComponent = class extends Component {
 				attributes: this._config.elements?.table?.tableHead?.tableCell?.attributes,
 				innerHTML: column.label
 			});
-			if (column.sortable) columnElement.addEventListener("click", () => {
-				if (!this._isLoading) {
-					if (this._config.debug) console.info(`[Table Component] Sort by the column: ${name}`);
-					if (this._sort === null) this._sort = {
-						columnName: name,
-						direction: "ASC"
-					};
-					else if (this._sort.columnName === name) this._sort.direction = this._sort.direction === "ASC" ? "DESC" : "ASC";
-					else this._sort = {
-						columnName: name,
-						direction: "ASC"
-					};
-					this._eventDispatcher.dispatch("sort-change", this._sort);
-					this._client.sort = this._sort;
-					this._client.refresh();
-				}
-			});
+			if (column.sortable) {
+				this._sortableHeaders.set(name, columnElement);
+				columnElement.tabIndex = 0;
+				columnElement.addEventListener("keydown", (event) => {
+					if (event.target === columnElement && !event.repeat && (event.key === "Enter" || event.key === " ")) {
+						event.preventDefault();
+						this.sortBy(name);
+					}
+				});
+				columnElement.addEventListener("click", () => this.sortBy(name));
+			}
 			columnRowElement.appendChild(columnElement);
 		}
 		this._elements.head.appendChild(columnRowElement);
 		this._elements.table.appendChild(this._elements.head);
 		this._elements.table.appendChild(this._elements.body);
 		this._coreElement.appendChild(this._elements.table);
+		this.updateSortIndicators();
+	}
+	sortBy(columnName) {
+		if (this._isLoading) return;
+		if (this._config.debug) console.info(`[Table Component] Sort by the column: ${columnName}`);
+		const currentSort = this._client.sort;
+		const sort = {
+			columnName,
+			direction: currentSort?.columnName === columnName && currentSort.direction === "ASC" ? "DESC" : "ASC"
+		};
+		this._eventDispatcher.dispatch("sort-change", sort);
+		this._client.sort = sort;
+		this._client.refresh();
+	}
+	updateSortIndicators() {
+		const sort = this._client.sort;
+		this._sortableHeaders.forEach((element, columnName) => {
+			const direction = sort?.direction === "DESC" ? "descending" : "ascending";
+			element.setAttribute("aria-sort", sort?.columnName === columnName ? direction : "none");
+		});
 	}
 	render(data) {
 		if (this._config.debug) console.info("[Table Component] Rendering data..");
