@@ -1,5 +1,5 @@
-import { createElement } from "./create-element";
-import { selectElement } from "./select-element";
+import { createElement } from "./create-element.js";
+import { selectElement } from "./select-element.js";
 
 interface MountOptions {
     className?: string;

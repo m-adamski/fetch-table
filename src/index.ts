@@ -1,11 +1,11 @@
-import { configSchema, ConfigInputSchema, ConfigSchema } from "./schema/config";
-import { mountElement } from "./utils/mount-element";
-import EventDispatcher from "./modules/event-dispatcher";
-import Client from "./modules/client";
-import TableComponent from "./components/table";
-import PaginationComponent from "./components/pagination";
-import SearchComponent from "./components/search";
-import FilterComponent from "./components/filter";
+import { configSchema, ConfigInputSchema, ConfigSchema } from "./schema/config.js";
+import { mountElement } from "./utils/mount-element.js";
+import EventDispatcher from "./modules/event-dispatcher.js";
+import Client from "./modules/client.js";
+import TableComponent from "./components/table.js";
+import PaginationComponent from "./components/pagination.js";
+import SearchComponent from "./components/search.js";
+import FilterComponent from "./components/filter.js";
 
 export default class FetchTable {
     private readonly _config: ConfigSchema;

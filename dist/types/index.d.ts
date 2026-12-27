@@ -1,6 +1,6 @@
-import { ConfigInputSchema, ConfigSchema } from "./schema/config";
-import EventDispatcher from "./modules/event-dispatcher";
-import Client from "./modules/client";
+import { ConfigInputSchema, ConfigSchema } from "./schema/config.js";
+import EventDispatcher from "./modules/event-dispatcher.js";
+import Client from "./modules/client.js";
 export default class FetchTable {
     private readonly _config;
     private readonly _coreElement;
