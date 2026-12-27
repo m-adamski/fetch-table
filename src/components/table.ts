@@ -181,7 +181,7 @@ export default class TableComponent extends Component {
                     }
 
                     const columnElement = createElement("td", {
-                        className: item.className || this._config.elements?.table?.tableBody?.tableCell?.className,
+                        className: item.className || column.cellClassName || this._config.elements?.table?.tableBody?.tableCell?.className,
                         attributes: this._config.elements?.table?.tableBody?.tableCell?.attributes
                     });
 

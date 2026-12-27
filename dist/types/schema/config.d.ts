@@ -14,6 +14,7 @@ export declare const configSchema: z.ZodMiniObject<{
         }>;
         label: z.ZodMiniString<string>;
         className: z.ZodMiniOptional<z.ZodMiniString<string>>;
+        cellClassName: z.ZodMiniOptional<z.ZodMiniString<string>>;
         filterable: z.ZodMiniBoolean<boolean>;
         searchable: z.ZodMiniBoolean<boolean>;
         sortable: z.ZodMiniBoolean<boolean>;

@@ -158,7 +158,10 @@ columns: {
 
 - className (string, optional)
     - CSS classes of the header cell. They replace classes from `elements.table.tableHead.tableCell`.
-    - Classes of body cells can be changed with `className` in the [response](#response-format).
+
+- cellClassName (string, optional)
+    - CSS classes of body cells in this column. They replace classes from `elements.table.tableBody.tableCell`.
+    - Classes of a single cell can be changed with `className` in the [response](#response-format), which takes precedence.
 
 - sortable (boolean, required)
     - Enables sorting by this column when supported by your data source.
@@ -467,7 +470,7 @@ The server is expected to respond with JSON in the following format:
 - data (required): Array of rows. Each row has to contain a cell for every configured column.
     - column (string, required): Column key.
     - value (string | number | null, required): Cell content. `null` is displayed as an empty cell.
-    - className (string, optional): Replaces the default CSS classes of the cell.
+    - className (string, optional): CSS classes of the cell. They replace classes from the configuration.
 
 ### Notes
 

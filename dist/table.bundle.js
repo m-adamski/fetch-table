@@ -1028,6 +1028,7 @@
 		"type": _enum(["text", "html"]),
 		"label": string(),
 		"className": optional(string()),
+		"cellClassName": optional(string()),
 		"filterable": boolean(),
 		"searchable": boolean(),
 		"sortable": boolean()
@@ -1456,7 +1457,7 @@
 					});
 					if (item === void 0) throw new Error(`[Table Component] Column ${name} not found`);
 					const columnElement = createElement("td", {
-						className: item.className || this._config.elements?.table?.tableBody?.tableCell?.className,
+						className: item.className || column.cellClassName || this._config.elements?.table?.tableBody?.tableCell?.className,
 						attributes: this._config.elements?.table?.tableBody?.tableCell?.attributes
 					});
 					const value = String(item.value ?? "");
