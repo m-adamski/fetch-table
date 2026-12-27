@@ -388,6 +388,34 @@ customSearchElement.addEventListener("keyup", function (event) {
 });
 ```
 
+## Development
+
+The project uses [pnpm](https://pnpm.io). Install dependencies and the browser used by the E2E tests:
+
+```shell
+pnpm install
+pnpm exec playwright install chromium
+```
+
+| Command             | Description                                                                          |
+|---------------------|--------------------------------------------------------------------------------------|
+| `pnpm dev`          | Starts the playground: a live table connected to a mock API, built directly from src |
+| `pnpm test`         | Runs unit and functional tests (Vitest, jsdom)                                       |
+| `pnpm test:watch`   | Runs unit and functional tests in the watch mode                                     |
+| `pnpm test:e2e`     | Runs tests in a real browser (Playwright), including the files from dist             |
+| `pnpm test:e2e:ui`  | Opens the Playwright UI, where every step of a test can be inspected                 |
+| `pnpm typecheck`    | Checks types of the library, the tests and the playground                            |
+| `pnpm build`        | Builds the library                                                                   |
+
+Tests are divided into three layers which share the same mock API (`test/support/mock-api.ts`):
+
+- `test/unit` - single modules, schemas and utilities.
+- `test/functional` - complete table used through the public API.
+- `test/e2e` - user scenarios in the playground and a smoke test of the distributed files.
+
+Tests marked with `it.fails` / `test.fail` describe known bugs. They start failing once the bug is fixed - remove the
+marker then.
+
 ## License
 
 This project is open-source and free to use for both personal and commercial purposes. License: MIT

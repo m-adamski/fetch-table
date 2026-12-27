@@ -1,0 +1,125 @@
+import { describe, expect, it } from "vitest";
+import { click, mountTable, query, settle, texts } from "../support/mount-table";
+
+const respondWith = (value: string, className?: string) => async () => Response.json({
+    totalRecords: 1,
+    pagination: { page: 1, pageSize: 10, totalPages: 1 },
+    data: [ [ "id", "firstName", "type", "department", "status" ].map(column => ({ column, value, className })) ],
+});
+
+const emptyResponse = async () => Response.json({
+    totalRecords: 0,
+    pagination: { page: 1, pageSize: 10, totalPages: 0 },
+    data: [],
+});
+
+describe("Table", () => {
+    it("should render headers and cells in the order of the configured columns", async () => {
+        await mountTable();
+
+        expect(texts("th")).toEqual([ "ID", "First name", "Account type", "Department", "Status" ]);
+        expect(document.querySelectorAll("tbody tr")).toHaveLength(10);
+        expect(texts("tbody tr:first-child td")).toEqual([ "1", "Abigail", "Administrator", "Sales", "Inactive" ]);
+    });
+
+    it("should render HTML only in columns of the html type", async () => {
+        await mountTable({ backend: respondWith("<b>value</b>") });
+
+        expect(query("tbody td:first-child").children).toHaveLength(0);
+        expect(query("tbody td:first-child").textContent).toBe("<b>value</b>");
+        expect(query("tbody td:last-child").innerHTML).toBe("<b>value</b>");
+    });
+
+    it("should apply configured classes and attributes", async () => {
+        await mountTable({
+            customize: config => {
+                config.elements!.table!.table = { className: "w-full", attributes: { "data-testid": "users" } };
+                config.elements!.table!.tableBody = { tableCell: { className: "px-3" } };
+            },
+        });
+
+        expect(query("table").className).toBe("w-full");
+        expect(query("table").dataset.testid).toBe("users");
+        expect(query("tbody td").className).toBe("px-3");
+    });
+
+    it("should prefer the cell class from the response", async () => {
+        await mountTable({
+            backend: respondWith("value", "font-bold"),
+            customize: config => {
+                config.elements!.table!.tableBody = { tableCell: { className: "px-3" } };
+            },
+        });
+
+        expect(query("tbody td").className).toBe("font-bold");
+    });
+
+    it("should replace rows after a refresh", async () => {
+        const { table } = await mountTable();
+
+        table.refreshData();
+        await settle();
+
+        expect(document.querySelectorAll("tbody tr")).toHaveLength(10);
+    });
+
+    it("should render the placeholder when there is no data", async () => {
+        await mountTable({ backend: emptyResponse });
+
+        expect(texts("tbody td")).toEqual([ "No data available" ]);
+    });
+
+    // Known bug: the number of columns is read from the "length" property of an object
+    it.fails("should stretch the placeholder across all columns", async () => {
+        await mountTable({ backend: emptyResponse });
+
+        expect(query<HTMLTableCellElement>("tbody td").colSpan).toBe(5);
+    });
+
+    describe("sorting", () => {
+        it("should toggle the direction and start with ASC for another column", async () => {
+            const { lastParams } = await mountTable();
+            const sort = () => [ lastParams().get("sort[column]"), lastParams().get("sort[direction]") ];
+
+            await click("th", "ID");
+            expect(sort()).toEqual([ "id", "ASC" ]);
+
+            await click("th", "ID");
+            expect(sort()).toEqual([ "id", "DESC" ]);
+            expect(query("tbody td").textContent).toBe("95");
+
+            await click("th", "First name");
+            expect(sort()).toEqual([ "firstName", "ASC" ]);
+        });
+
+        it("should ignore columns which are not sortable", async () => {
+            const { requests } = await mountTable();
+
+            await click("th", "Status");
+
+            expect(requests).toHaveLength(1);
+        });
+
+        it("should ignore clicks while data is loading", async () => {
+            const { table, requests } = await mountTable();
+
+            table.refreshData();
+            await click("th", "ID");
+
+            expect(requests).toHaveLength(2);
+        });
+    });
+
+    // Known bug: "after-data-fetch" is not dispatched, so the table stays in the loading state forever
+    it.fails("should stay usable after the server responds with an error", async () => {
+        let status = 500;
+        const { requests } = await mountTable({
+            backend: async () => status === 200 ? emptyResponse() : Response.json({}, { status }),
+        });
+
+        status = 200;
+        await click("th", "ID");
+
+        expect(requests).toHaveLength(2);
+    });
+});

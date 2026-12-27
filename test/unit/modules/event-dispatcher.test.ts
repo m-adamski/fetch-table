@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import EventDispatcher from "../../src/modules/event-dispatcher";
+import EventDispatcher from "../../../src/modules/event-dispatcher";
 
 describe("EventDispatcher", () => {
     it("should register and dispatch events", () => {
